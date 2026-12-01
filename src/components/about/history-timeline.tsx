@@ -28,7 +28,7 @@ const NODE_CENTER = 19; // px from a stop's top to the middle of its node
 const CROSS_TOP = 4; // px from the closing stop's top to the top of its cross
 
 export function HistoryTimeline({ items }: { items: TimelineItem[] }) {
-	const listRef = useRef<HTMLOListElement>(null);
+	const listRef = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
 		const list = listRef.current;
@@ -96,14 +96,15 @@ export function HistoryTimeline({ items }: { items: TimelineItem[] }) {
 		"absolute top-2 bottom-2 left-[19px] w-px [height:var(--thread-end,auto)] md:left-1/2 md:-translate-x-1/2";
 
 	return (
-		<ol ref={listRef} className="group/list relative mx-auto max-w-5xl">
-			{/* The thread: a faint track, and the gold that draws over it. */}
+		// The thread lines sit beside the list, not inside it: an <ol> may only
+		// contain <li>s, or the accessibility tree reads as malformed.
+		<div ref={listRef} data-timeline className="group/list relative mx-auto max-w-5xl">
 			<span aria-hidden className={`${threadClass} bg-sp-gold/25`} />
 			<span
 				aria-hidden
 				className={`${threadClass} origin-top bg-sp-gold group-data-[ready=true]/list:scale-y-(--thread)`}
 			/>
-
+		<ol className="relative">
 			{items.map((item, i) => {
 				const right = i % 2 === 1;
 				return (
@@ -180,5 +181,6 @@ export function HistoryTimeline({ items }: { items: TimelineItem[] }) {
 				);
 			})}
 		</ol>
+		</div>
 	);
 }

@@ -17,7 +17,7 @@ const stopTops = [1000, 1400, 1800];
 // Installed before render, because the timeline measures as it mounts.
 function layout() {
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
-    if (this.tagName === "OL") return { top: listTop, height: LIST_HEIGHT } as DOMRect;
+    if (this.hasAttribute("data-timeline")) return { top: listTop, height: LIST_HEIGHT } as DOMRect;
     if (this.hasAttribute("data-stop")) {
       const i = [...document.querySelectorAll("[data-stop]")].indexOf(this);
       return { top: stopTops[i] - (1000 - listTop), height: 300 } as DOMRect;
@@ -49,9 +49,16 @@ afterEach(() => {
 });
 
 const arrived = () => [...document.querySelectorAll("[data-stop]")].map((el) => el.getAttribute("data-state") === "arrived");
-const thread = () => Number(document.querySelector("ol")!.style.getPropertyValue("--thread") || 0);
+const timeline = () => document.querySelector<HTMLElement>("[data-timeline]")!;
+const thread = () => Number(timeline().style.getPropertyValue("--thread") || 0);
 
 describe("HistoryTimeline", () => {
+  it("keeps the list well-formed: only list items inside the <ol>", () => {
+    const { container } = render(<HistoryTimeline items={items} />);
+    const ol = container.querySelector("ol")!;
+    expect([...ol.children].every((el) => el.tagName === "LI")).toBe(true);
+  });
+
   it("renders every stop in order with its year, story and photo", () => {
     render(<HistoryTimeline items={items} />);
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
@@ -85,8 +92,7 @@ describe("HistoryTimeline", () => {
   it("hides nothing until it has measured, so the story shows without JavaScript", () => {
     layout();
     const { container } = render(<HistoryTimeline items={items} />);
-    const list = container.querySelector("ol")!;
-    expect(list).toHaveAttribute("data-ready", "true");
+    expect(timeline()).toHaveAttribute("data-ready", "true");
     // Every hidden state is gated on a JS-set "waiting" state.
     expect(container.innerHTML).not.toMatch(/(?<!waiting\]\/stop:)opacity-0/);
     expect(document.querySelectorAll('[data-state="waiting"]').length).toBe(3);
@@ -94,8 +100,8 @@ describe("HistoryTimeline", () => {
 
   it("ends the thread at the closing cross", () => {
     layout();
-    const { container } = render(<HistoryTimeline items={items} />);
-    expect(container.querySelector("ol")!.style.getPropertyValue("--thread-end")).toMatch(/px$/);
+    render(<HistoryTimeline items={items} />);
+    expect(timeline().style.getPropertyValue("--thread-end")).toMatch(/px$/);
     const closing = screen.getAllByRole("listitem").at(-1)!;
     expect(closing.querySelector("svg path")).not.toBeNull();
   });

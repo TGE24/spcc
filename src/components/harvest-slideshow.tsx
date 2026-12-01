@@ -33,6 +33,7 @@ export function HarvestSlideshow({ images }: { images: string[] }) {
 			onMouseLeave={() => setPaused(false)}
 			onFocus={() => setPaused(true)}
 			onBlur={() => setPaused(false)}
+			role="region"
 			aria-roledescription="carousel"
 			aria-label="Harvest Thanksgiving photos"
 		>
