@@ -396,25 +396,20 @@ describe("CommunityGroups", () => {
     expect(within(row).getByText("Sundays 4pm")).toBeInTheDocument();
   });
 
-  it("shows at most seven and links to the rest", () => {
+  it("shows just four, with no 'and N more' link", () => {
     const groups = Array.from({ length: 9 }, (_, i) => organization({ id: `o${i}`, name: `Group ${i}` }));
     render(<CommunityGroups groups={groups} />);
-    expect(screen.getByText("Group 6")).toBeInTheDocument();
-    expect(screen.queryByText("Group 7")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /And 2 more groups/ })).toHaveAttribute("href", "/organizations");
+    expect(screen.getAllByRole("listitem")).toHaveLength(4);
+    expect(screen.getByText("Group 3")).toBeInTheDocument();
+    expect(screen.queryByText("Group 4")).not.toBeInTheDocument();
+    expect(screen.queryByText(/more group/)).not.toBeInTheDocument();
   });
 
-  it("uses the singular for one extra group", () => {
-    const groups = Array.from({ length: 8 }, (_, i) => organization({ id: `o${i}`, name: `Group ${i}` }));
+  it.each([null, []])("falls back to four of the parish's named groups when there are none (%s)", (groups) => {
     render(<CommunityGroups groups={groups} />);
-    expect(screen.getByRole("link", { name: /And 1 more group$/ })).toBeInTheDocument();
-  });
-
-  it.each([null, []])("falls back to the parish's named groups when there are none (%s)", (groups) => {
-    render(<CommunityGroups groups={groups} />);
+    expect(screen.getAllByRole("listitem")).toHaveLength(4);
     expect(screen.getByText("Catholic Women Organization (CWO)")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /CYON/ })).toHaveAttribute("href", "/organizations");
-    expect(screen.queryByText(/more group/)).not.toBeInTheDocument();
   });
 
   it("invites people in and gives the office phone number", () => {

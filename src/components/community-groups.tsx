@@ -22,19 +22,20 @@ const FALLBACK_GROUPS = [
 	"Young Christian Workers (YCW)",
 ];
 
-const MAX_ROWS = 7;
+// The home page shows a short taste; "Explore all groups" covers the rest.
+const MAX_ROWS = 4;
 
 export function CommunityGroups({ groups }: { groups: Group[] | null }) {
-	const live = groups && groups.length > 0;
-	const rows = live
-		? groups.slice(0, MAX_ROWS).map((g) => ({
-				key: g.id,
-				name: g.name,
-				detail: g.meeting_schedule,
-				href: `/organizations#org-${g.id}`,
-			}))
-		: FALLBACK_GROUPS.map((name) => ({ key: name, name, detail: null, href: "/organizations" }));
-	const more = live ? groups.length - rows.length : 0;
+	const rows = (
+		groups && groups.length > 0
+			? groups.map((g) => ({
+					key: g.id,
+					name: g.name,
+					detail: g.meeting_schedule,
+					href: `/organizations#org-${g.id}`,
+				}))
+			: FALLBACK_GROUPS.map((name) => ({ key: name, name, detail: null, href: "/organizations" }))
+	).slice(0, MAX_ROWS);
 	const phone = siteConfig.phones[0];
 
 	return (
@@ -91,15 +92,6 @@ export function CommunityGroups({ groups }: { groups: Group[] | null }) {
 							</li>
 						))}
 					</ul>
-					{more > 0 && (
-						<Link
-							href="/organizations"
-							className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-sp-gold-text underline-offset-4 hover:underline"
-						>
-							And {more} more {more === 1 ? "group" : "groups"}
-							<ArrowRightIcon className="size-4" />
-						</Link>
-					)}
 				</Reveal>
 			</div>
 		</section>

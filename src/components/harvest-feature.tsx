@@ -8,6 +8,7 @@
 import Link from "next/link";
 import { PlaceholderImage } from "./placeholder-image";
 import { Reveal } from "./reveal";
+import { HarvestSlideshow } from "./harvest-slideshow";
 import type { HarvestPhoto } from "@/types/database";
 
 const STEPS = [
@@ -98,26 +99,23 @@ export function HarvestFeature({ photos }: { photos: HarvestPhoto[] | null }) {
 				</Reveal>
 
 				<Reveal delay={120}>
-					<figure className="relative pb-10 sm:pr-10 sm:pb-14">
-						<div className="overflow-hidden rounded-3xl shadow-xl shadow-black/10">
-							<HarvestImage
-								photo={photos?.[0]}
-								slot="home/harvest-1"
-								className="aspect-4/3 h-auto w-full"
-							/>
-						</div>
+					<figure className="relative">
+						{photos && photos.length >= 2 ? (
+							<HarvestSlideshow images={photos.map((p) => p.image_url)} />
+						) : (
+							<div className="relative pb-10 sm:pr-10 sm:pb-14">
+								<div className="overflow-hidden rounded-3xl shadow-xl shadow-black/10">
+									<HarvestImage photo={photos?.[0]} slot="home/harvest-1" className="aspect-4/3 h-auto w-full" />
+								</div>
+								{/* Second photo inset over the corner — on small screens it
+								    would crowd the first, so it only appears from sm up. */}
+								<div className="absolute right-0 bottom-0 hidden w-2/5 overflow-hidden rounded-2xl shadow-lg shadow-black/15 ring-8 ring-background sm:block">
+									<HarvestImage photo={photos?.[1]} slot="home/harvest-2" className="aspect-square h-auto w-full" />
+								</div>
+							</div>
+						)}
 
-						{/* Second photo inset over the corner — on small screens it
-						    would crowd the first, so it only appears from sm up. */}
-						<div className="absolute right-0 bottom-0 hidden w-2/5 overflow-hidden rounded-2xl shadow-lg shadow-black/15 ring-8 ring-background sm:block">
-							<HarvestImage
-								photo={photos?.[1]}
-								slot="home/harvest-2"
-								className="aspect-square h-auto w-full"
-							/>
-						</div>
-
-						<figcaption className="absolute top-5 left-5 flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-xs font-semibold text-sp-green shadow-sm backdrop-blur-sm">
+						<figcaption className="pointer-events-none absolute top-5 left-5 z-10 flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-xs font-semibold text-sp-green shadow-sm backdrop-blur-sm">
 							<svg aria-hidden viewBox="0 0 16 16" className="size-3.5 text-sp-gold" fill="currentColor">
 								<path d="M14 2C7 2 3 5.5 3 10.5c0 1 .2 1.9.5 2.7L2 14.7l1 1 1.6-1.5c.8.3 1.6.4 2.4.4C12 14.6 14 9 14 2zm-2.4 2.6c-2.5 1.1-4.9 3.4-6.4 6.6l-.9-.4c1.5-3.4 4.1-5.9 6.9-7.1l.4.9z" />
 							</svg>

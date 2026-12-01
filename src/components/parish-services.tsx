@@ -35,6 +35,15 @@ const SERVICES = [
 export function ParishServices() {
 	return (
 		<section className="band-green relative max-w-360 mx-auto px-6 py-20 md:px-25 md:py-28">
+			{/* Texture: the brand mark tiled small (public/brand/pattern-mark.svg),
+			    faint, and gathered in the top-right corner, fading out before it
+			    reaches the services (a tighter fade on phones, where the band is
+			    tall and the text runs edge to edge). Spans the full viewport so it
+			    doesn't stop at the content edge on wide screens. */}
+			<div
+				aria-hidden
+				className="pointer-events-none absolute inset-y-0 left-1/2 w-screen -translate-x-1/2 bg-[url('/brand/pattern-mark.svg')] bg-size-[112px_112px] opacity-[0.11] [mask-image:radial-gradient(80%_14%_at_100%_0%,#000_0%,rgb(0_0_0/0.45)_45%,transparent_80%)] md:[mask-image:radial-gradient(110%_85%_at_100%_0%,#000_0%,rgb(0_0_0/0.45)_40%,transparent_72%)]"
+			/>
 			<Reveal className="relative max-w-2xl">
 				<h2 className="font-display text-3xl font-semibold leading-tight text-sp-parchment text-balance md:text-5xl">
 					The parish office, open online
@@ -64,7 +73,7 @@ export function ParishServices() {
 									aria-hidden
 									className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-sp-gold-light transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-100 group-focus-visible:scale-x-100 md:-top-0.5"
 								/>
-								<h3 className="font-display text-2xl font-semibold text-sp-gold-light md:text-[1.7rem]">
+								<h3 className="font-display text-2xl font-semibold text-sp-gold-light md:text-[1.75rem]">
 									{service.title}
 								</h3>
 								<p className="mt-4 leading-relaxed text-sp-parchment/90">{service.body}</p>
