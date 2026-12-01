@@ -65,7 +65,7 @@ export function LinkedInIcon({ className }: { className?: string }) {
   );
 }
 
-export function LogoMark({ className }: { className?: string }) {
+export function LogoMark({ className, sizes = "80px" }: { className?: string; sizes?: string }) {
   // Circular saint emblem from the brand kit — the brand's logo for small
   // placements (below the seal's 120px minimum). Decorative here: callers
   // always render the parish name alongside it.
@@ -75,6 +75,7 @@ export function LogoMark({ className }: { className?: string }) {
       alt=""
       width={256}
       height={256}
+      sizes={sizes}
       className={className}
     />
   );

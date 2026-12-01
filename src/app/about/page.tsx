@@ -13,7 +13,7 @@
 // Photo slots render only when their file exists: a history page with
 // "Add public/images/…" boxes in it reads as unfinished.
 import type { Metadata } from "next";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { safeQuery } from "@/lib/supabase/safe-query";
 import type { Organization, ParishHistory, ParishMilestone } from "@/types/database";
 import { SiteFooter } from "@/components/site-footer";
@@ -25,6 +25,10 @@ import { Ornament } from "@/components/page/ornament";
 import { WelcomeClose } from "@/components/page/welcome-close";
 import { photoSlot as photo } from "@/lib/photos";
 import { formatDayLong } from "@/lib/time";
+
+// Cached, rebuilt in the background at most every 5 minutes, and straight
+// away when staff save a change (revalidatePath in the admin actions).
+export const revalidate = 300;
 
 const DEFAULT_HISTORY = [
 	"Our parish was founded with a deep desire to create a place of worship and community for God's people.",

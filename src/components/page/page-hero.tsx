@@ -4,6 +4,7 @@
 // mark), a dark scrim, the title in
 // Cinzel, the gold rule-and-cross ornament, a line of subtext, and an
 // optional slot for page-specific extras (section links, founding year).
+import Image from "next/image";
 import type { ReactNode } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { Ornament } from "./ornament";
@@ -40,11 +41,14 @@ export function PageHero({
 			}`}
 		>
 			{image ? (
-				// eslint-disable-next-line @next/next/no-img-element
-				<img
+				<Image
 					src={image}
 					alt=""
-					className="absolute inset-0 h-full w-full animate-[about-settle_14s_cubic-bezier(0.16,1,0.3,1)_both] object-cover"
+					fill
+					sizes="100vw"
+					preload
+					fetchPriority="high"
+					className="animate-[about-settle_14s_cubic-bezier(0.16,1,0.3,1)_both] object-cover"
 				/>
 			) : (
 				<>

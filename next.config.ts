@@ -1,6 +1,17 @@
 import type { NextConfig } from "next";
 
+// Uploaded photos live in the public site-images Storage bucket. Letting
+// next/image optimise them means phones get phone-sized copies instead of
+// the full upload.
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const storagePattern = supabaseUrl
+  ? [new URL(`${supabaseUrl.replace(/\/+$/, "")}/storage/v1/object/public/site-images/**`)]
+  : [];
+
 const nextConfig: NextConfig = {
+  images: {
+    remotePatterns: storagePattern,
+  },
   experimental: {
     serverActions: {
       // Admin image uploads (hero slides, events, photos, …) go through

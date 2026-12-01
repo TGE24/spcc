@@ -6,6 +6,7 @@
 // Pauses while hovered or focused so nobody fights the timer, and doesn't
 // auto-advance at all for visitors who prefer reduced motion (they can
 // still use the dots and the inset).
+import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 
 const INTERVAL_MS = 5000;
@@ -50,15 +51,17 @@ export function HarvestSlideshow({ images }: { images: string[] }) {
 							aria-label={`${i + 1} of ${count}`}
 							aria-hidden={i !== index}
 						>
-							{/* eslint-disable-next-line @next/next/no-img-element */}
-							<img
-								src={src}
-								alt={ALT}
-								loading={i === 0 ? "eager" : "lazy"}
-								className={`aspect-4/3 h-auto w-full object-cover transition-transform duration-[6s] ease-out ${
-									i === index ? "scale-105" : "scale-100"
-								}`}
-							/>
+							<div className="relative aspect-4/3 overflow-hidden">
+								<Image
+									src={src}
+									alt={ALT}
+									fill
+									sizes="(min-width: 1024px) 560px, 100vw"
+									className={`object-cover transition-transform duration-[6s] ease-out ${
+										i === index ? "scale-105" : "scale-100"
+									}`}
+								/>
+							</div>
 						</li>
 					))}
 				</ul>
@@ -87,18 +90,20 @@ export function HarvestSlideshow({ images }: { images: string[] }) {
 				aria-label="Next photo"
 				className="group absolute right-0 bottom-0 hidden w-2/5 overflow-hidden rounded-2xl shadow-lg ring-8 shadow-black/15 ring-background focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sp-gold sm:block"
 			>
-				{images.map((src, i) => (
-					// eslint-disable-next-line @next/next/no-img-element
-					<img
-						key={src + i}
-						src={src}
-						alt=""
-						loading="lazy"
-						className={`aspect-square h-auto w-full object-cover transition-[opacity,transform] duration-700 ease-out group-hover:scale-105 ${
-							i === next ? "relative opacity-100" : "absolute inset-0 opacity-0"
-						}`}
-					/>
-				))}
+				<span className="relative block aspect-square">
+					{images.map((src, i) => (
+						<Image
+							key={src + i}
+							src={src}
+							alt=""
+							fill
+							sizes="240px"
+							className={`object-cover transition-[opacity,transform] duration-700 ease-out group-hover:scale-105 ${
+								i === next ? "opacity-100" : "opacity-0"
+							}`}
+						/>
+					))}
+				</span>
 			</button>
 		</div>
 	);

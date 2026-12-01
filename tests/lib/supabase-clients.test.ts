@@ -131,12 +131,8 @@ describe("proxy", () => {
     vi.doUnmock("@/lib/supabase/middleware");
   });
 
-  it("skips static assets and images but matches pages", async () => {
+  it("only runs where a staff session matters, so public pages stay cacheable", async () => {
     const { config } = await import("@/proxy");
-    const pattern = new RegExp(`^${config.matcher[0]}$`);
-    for (const path of ["/", "/admin", "/events/123", "/login/reset"]) expect(pattern.test(path)).toBe(true);
-    for (const path of ["/_next/static/a.js", "/_next/image", "/favicon.ico", "/brand/seal.webp", "/x.png", "/f.woff2"]) {
-      expect(pattern.test(path)).toBe(false);
-    }
+    expect(config.matcher).toEqual(["/admin/:path*", "/login/:path*", "/auth/:path*", "/certificates/:path*"]);
   });
 });

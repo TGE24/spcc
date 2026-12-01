@@ -9,7 +9,7 @@
 // Photos are embedded in the one query (event_photos → events FK) for each
 // past event's cover fallback and photo count.
 import type { Metadata } from "next";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { safeQuery } from "@/lib/supabase/safe-query";
 import type { ChurchEvent } from "@/types/database";
 import { SiteFooter } from "@/components/site-footer";
@@ -18,6 +18,10 @@ import { WelcomeClose } from "@/components/page/welcome-close";
 import { Reveal } from "@/components/reveal";
 import { PastEventCard, UpcomingEventCard } from "@/components/event-cards";
 import { eventCoverSrc, isPastEvent } from "@/lib/events";
+
+// Cached, rebuilt in the background at most every 5 minutes, and straight
+// away when staff save a change (revalidatePath in the admin actions).
+export const revalidate = 300;
 
 type EventWithPhotos = ChurchEvent & {
   event_photos: { image_url: string; created_at: string }[];

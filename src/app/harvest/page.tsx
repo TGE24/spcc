@@ -6,7 +6,7 @@
 // /admin/harvest-photos, then any static gallery files in
 // public/images/harvest/gallery-N.jpg; the section hides when there are none.
 import type { Metadata } from "next";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { safeQuery } from "@/lib/supabase/safe-query";
 import type { HarvestPhoto } from "@/types/database";
 import { SiteFooter } from "@/components/site-footer";

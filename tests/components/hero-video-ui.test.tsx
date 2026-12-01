@@ -39,7 +39,7 @@ describe("HeroSlider with a video slide", () => {
   const video = heroSlide({ id: "v", media_type: "video", image_url: "/v.mp4", poster_url: "/v.webp" });
   const photo = heroSlide({ id: "p", image_url: "/p.jpg" });
 
-  it("plays the video silently on a constant loop, with its poster", () => {
+  it("plays the video silently on a constant loop, with its poster", async () => {
     const { container } = render(<HeroSlider slides={[video]} defaults={{ heading: "H", subheading: "S" }} />);
     const el = container.querySelector("video")!;
     expect(el).toHaveAttribute("src", "/v.mp4");
@@ -47,7 +47,21 @@ describe("HeroSlider with a video slide", () => {
     expect(el.loop).toBe(true);
     expect(el.muted).toBe(true);
     expect(el).toHaveAttribute("playsinline");
-    expect(HTMLMediaElement.prototype.play).toHaveBeenCalled();
+    // Starts once the page has finished loading, not before.
+    await vi.waitFor(() => expect(HTMLMediaElement.prototype.play).toHaveBeenCalled());
+  });
+
+  it("stays on the poster for visitors on data saver", async () => {
+    Object.defineProperty(navigator, "connection", { value: { saveData: true }, configurable: true });
+    render(<HeroSlider slides={[video]} defaults={{ heading: "H", subheading: "S" }} />);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+    delete (navigator as { connection?: unknown }).connection;
+  });
+
+  it("doesn't download the video until it may play", () => {
+    const { container } = render(<HeroSlider slides={[video]} defaults={{ heading: "H", subheading: "S" }} />);
+    expect(container.querySelector("video")).toHaveAttribute("preload", "none");
   });
 
   it("pauses the video while another slide is showing", async () => {
@@ -55,7 +69,7 @@ describe("HeroSlider with a video slide", () => {
     expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
     vi.mocked(HTMLMediaElement.prototype.play).mockClear();
     await userEvent.click(screen.getByRole("button", { name: "Next slide" }));
-    expect(HTMLMediaElement.prototype.play).toHaveBeenCalled();
+    await vi.waitFor(() => expect(HTMLMediaElement.prototype.play).toHaveBeenCalled());
   });
 
   it("stays on the poster for people who prefer reduced motion", () => {

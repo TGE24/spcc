@@ -2,13 +2,17 @@
 // progress, managed from /admin/projects. Each project is a gold-ruled
 // entry with its facts set out beside the description.
 import type { Metadata } from "next";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { safeQuery } from "@/lib/supabase/safe-query";
 import type { Project } from "@/types/database";
 import { SiteFooter } from "@/components/site-footer";
 import { Reveal } from "@/components/reveal";
 import { PageHero } from "@/components/page/page-hero";
 import { WelcomeClose } from "@/components/page/welcome-close";
+
+// Cached, rebuilt in the background at most every 5 minutes, and straight
+// away when staff save a change (revalidatePath in the admin actions).
+export const revalidate = 300;
 
 export const metadata: Metadata = {
 	title: "Parish Projects",

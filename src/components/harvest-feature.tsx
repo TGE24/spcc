@@ -5,6 +5,7 @@
 // (three steps, mirroring the /harvest page: pledge → parish office
 // follows up on payment → give thanks together), beside a captioned photo
 // collage from /admin/harvest-photos that links to the full gallery.
+import Image from "next/image";
 import Link from "next/link";
 import { PlaceholderImage } from "./placeholder-image";
 import { Reveal } from "./reveal";
@@ -36,10 +37,12 @@ function HarvestImage({
 	className: string;
 }) {
 	return photo ? (
-		// eslint-disable-next-line @next/next/no-img-element
-		<img
+		<Image
 			src={photo.image_url}
 			alt="Parishioners at a past Harvest Thanksgiving celebration"
+			width={1200}
+			height={900}
+			sizes="(min-width: 1024px) 560px, 100vw"
 			className={`object-cover ${className}`}
 		/>
 	) : (

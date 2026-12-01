@@ -8,6 +8,7 @@
 // Past events are photo-led "poster" cards linking to /events/[id], with the
 // same date badge set over the cover photo. With no photo at all they fall
 // back to a green typographic poster rather than a placeholder box.
+import Image from "next/image";
 import Link from "next/link";
 import type { ChurchEvent } from "@/types/database";
 import {
@@ -137,11 +138,12 @@ export function PastEventCard({
 		>
 			<div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-brand-600">
 				{coverSrc ? (
-					// eslint-disable-next-line @next/next/no-img-element
-					<img
+					<Image
 						src={coverSrc}
 						alt=""
-						className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+						fill
+						sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+						className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
 					/>
 				) : (
 					<div className="absolute inset-0 flex items-end bg-[radial-gradient(120%_80%_at_100%_0%,var(--color-brand-700)_0%,transparent_60%)] p-6">

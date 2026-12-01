@@ -70,6 +70,12 @@ vi.mock("@/lib/supabase/server", async () => {
   return { createClient: vi.fn(async () => helpers.supabase()) };
 });
 
+// Public pages read through the cookie-free client; same fake.
+vi.mock("@/lib/supabase/public", async () => {
+  const helpers = await import("./helpers/supabase");
+  return { createPublicClient: vi.fn(() => helpers.supabase()) };
+});
+
 // ── Browser APIs jsdom lacks ───────────────────────────────────────────────
 
 class MockIntersectionObserver {

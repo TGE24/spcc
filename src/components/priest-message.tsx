@@ -22,7 +22,7 @@ export function PriestMessageCard({
 		<article className="grid overflow-hidden rounded-3xl bg-white shadow-xl shadow-black/10 ring-1 ring-sp-gold/25 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
 			<div className="relative flex flex-col justify-between gap-10 overflow-hidden bg-sp-green px-8 py-10 text-sp-parchment md:px-12 md:py-14">
 				{/* Faint oversized emblem as a watermark — texture, not content. */}
-				<LogoMark className="pointer-events-none absolute -right-16 -bottom-16 size-64 opacity-[0.07] md:size-80" />
+				<LogoMark sizes="320px" className="pointer-events-none absolute -right-16 -bottom-16 size-64 opacity-[0.07] md:size-80" />
 
 				<div className="relative">
 					<p className="text-[0.6875rem] font-semibold uppercase tracking-[0.28em] text-sp-gold-light md:text-xs">

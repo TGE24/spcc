@@ -6,7 +6,7 @@
 // Laid out as a register: each homily a gold-ruled row with its date set
 // in Cinzel, like an entry in the parish's sermon book.
 import type { Metadata } from "next";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { safeQuery } from "@/lib/supabase/safe-query";
 import type { Homily } from "@/types/database";
 import { SiteFooter } from "@/components/site-footer";

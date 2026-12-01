@@ -95,7 +95,7 @@ describe("homilies", () => {
       bible_reference: null,
       audio_url: "https://a/b.mp3",
     });
-    expect(revalidated()).toEqual(["/admin/homilies", "/homilies"]);
+    expect(revalidated()).toEqual(["/admin/homilies", "/homilies", "/"]);
   });
 
   it("deletes a homily", async () => {

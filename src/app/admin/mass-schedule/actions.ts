@@ -20,7 +20,8 @@ export async function addMassTime(formData: FormData) {
 
   revalidatePath("/admin/mass-schedule");
   revalidatePath("/mass-schedule");
-  revalidatePath("/");
+  // Every page's footer lists the Mass times, so refresh all cached pages.
+  revalidatePath("/", "layout");
 }
 
 export async function deleteMassTime(id: string) {
@@ -29,5 +30,6 @@ export async function deleteMassTime(id: string) {
 
   revalidatePath("/admin/mass-schedule");
   revalidatePath("/mass-schedule");
-  revalidatePath("/");
+  // Every page's footer lists the Mass times, so refresh all cached pages.
+  revalidatePath("/", "layout");
 }

@@ -14,6 +14,7 @@ export async function addHomily(formData: FormData) {
 
   revalidatePath("/admin/homilies");
   revalidatePath("/homilies");
+  revalidatePath("/"); // "Latest Sermons" on the home page
 }
 
 export async function deleteHomily(id: string) {
@@ -22,4 +23,5 @@ export async function deleteHomily(id: string) {
 
   revalidatePath("/admin/homilies");
   revalidatePath("/homilies");
+  revalidatePath("/"); // "Latest Sermons" on the home page
 }

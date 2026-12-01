@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import { cache, type ReactNode } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { safeQuery } from "@/lib/supabase/safe-query";
 import type { ChurchEvent, EventPhoto } from "@/types/database";
 import { SiteHeader } from "@/components/site-header";
@@ -16,6 +16,10 @@ import { Reveal } from "@/components/reveal";
 import { PastEventCard } from "@/components/event-cards";
 import { ArrowRightIcon } from "@/components/icons";
 import { eventCoverSrc, formatEventDateLong, isPastEvent, todayISODate } from "@/lib/events";
+
+// Cached, rebuilt in the background at most every 5 minutes, and straight
+// away when staff save a change (revalidatePath in the admin actions).
+export const revalidate = 300;
 
 type EventWithPhotos = ChurchEvent & {
   event_photos: { image_url: string; created_at: string }[];

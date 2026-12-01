@@ -4,6 +4,7 @@
 // Fills its (relative, sized) parent; zooms gently on group-hover. With
 // `emblemHigh` the emblem sits in the upper part, clear of a name set on
 // the card.
+import Image from "next/image";
 export function GroupCardMedia({
 	name,
 	image,
@@ -15,12 +16,12 @@ export function GroupCardMedia({
 	emblemHigh?: boolean;
 }) {
 	return image ? (
-		// eslint-disable-next-line @next/next/no-img-element
-		<img
+		<Image
 			src={image}
 			alt={name}
-			loading="lazy"
-			className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+			fill
+			sizes="(min-width: 1024px) 280px, (min-width: 768px) 33vw, 50vw"
+			className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
 		/>
 	) : (
 		<div
@@ -31,10 +32,11 @@ export function GroupCardMedia({
 				className="absolute inset-0 bg-[url('/brand/pattern-mark.svg')] bg-size-[112px_112px] opacity-[0.1] [mask-image:radial-gradient(closest-side,transparent_35%,#000)]"
 			/>
 			{/* The emblem: the kit's logo for placements between 48px and the seal's 120px minimum. */}
-			{/* eslint-disable-next-line @next/next/no-img-element */}
-			<img
+			<Image
 				src="/brand/emblem-256.webp"
 				alt=""
+				width={96}
+				height={96}
 				className="relative size-20 rounded-full ring-2 ring-sp-gold/50 ring-offset-4 ring-offset-sp-green transition-transform duration-700 ease-out group-hover:scale-105 md:size-24"
 			/>
 		</div>

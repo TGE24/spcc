@@ -4,6 +4,8 @@
 // more become an auto-advancing slideshow with dots + arrows, pausing on
 // hover so a reader isn't fighting the timer while looking at a caption.
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { preload } from "react-dom";
 import { SiteHeader } from "@/components/site-header";
 import { HeroContent, HeroScrim } from "@/components/hero-content";
 import type { HeroSlide } from "@/types/database";
@@ -41,21 +43,43 @@ export function HeroSlider({
 	}, [hasMultiple, paused, slides.length]);
 
 	// Video slides loop silently while they're showing; the others are
-	// paused so off-screen videos don't burn battery. With reduced motion,
-	// videos stay on their poster frame.
+	// paused so off-screen videos don't burn battery. Videos only start once
+	// the page has finished loading, so they never compete with the page
+	// itself; until then (and for good, with reduced motion, data saver or a
+	// slow connection) the slide shows its poster.
 	const videoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
+	const [videosAllowed, setVideosAllowed] = useState(false);
 	useEffect(() => {
 		const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+		const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } })
+			.connection;
+		const slow = connection?.saveData || /(^|-)(2g|3g)$/.test(connection?.effectiveType ?? "");
+		if (reduce || slow) return;
+		const allow = () => setVideosAllowed(true);
+		if (document.readyState === "complete") {
+			const id = setTimeout(allow, 0);
+			return () => clearTimeout(id);
+		}
+		window.addEventListener("load", allow, { once: true });
+		return () => window.removeEventListener("load", allow);
+	}, []);
+	useEffect(() => {
 		slides.forEach((s, i) => {
 			const video = videoRefs.current.get(s.id);
 			if (!video) return;
-			if (i === index && !reduce) {
+			if (i === index && videosAllowed) {
 				video.play()?.catch(() => {});
 			} else {
 				video.pause();
 			}
 		});
-	}, [index, slides]);
+	}, [index, slides, videosAllowed]);
+
+	// The first slide is the page's largest image: fetch it (or the first
+	// video's poster) at high priority, before anything else.
+	const first = slides[0];
+	const firstStill = first?.media_type === "video" ? first.poster_url : null;
+	if (firstStill) preload(firstStill, { as: "image", fetchPriority: "high" });
 
 	const slide = slides[index];
 
@@ -81,14 +105,22 @@ export function HeroSlider({
 						muted
 						loop
 						playsInline
-						autoPlay={i === 0}
-						preload={i === 0 ? "auto" : "metadata"}
+						preload={videosAllowed && i === index ? "auto" : "none"}
 						aria-hidden
 						className={className}
 					/>
 				) : (
-					// eslint-disable-next-line @next/next/no-img-element
-					<img key={s.id} src={s.image_url} alt="" className={className} />
+					<Image
+						key={s.id}
+						src={s.image_url}
+						alt=""
+						fill
+						sizes="100vw"
+						preload={i === 0}
+						fetchPriority={i === 0 ? "high" : "low"}
+						loading={i === 0 ? "eager" : "lazy"}
+						className={className}
+					/>
 				);
 			})}
 			<HeroScrim />

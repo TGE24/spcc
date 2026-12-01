@@ -10,7 +10,7 @@ import { HarvestFeature } from "@/components/harvest-feature";
 import { ParishServices } from "@/components/parish-services";
 import { CommunityGroups } from "@/components/community-groups";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient as createClient } from "@/lib/supabase/public";
 import { safeQuery } from "@/lib/supabase/safe-query";
 import type {
 	ChurchEvent,
@@ -31,6 +31,10 @@ import { UpcomingEventCard } from "@/components/event-cards";
 import { resolveHeroDefaults } from "@/lib/hero";
 import { todayISODate } from "@/lib/events";
 import type { Announcement } from "@/types/database";
+
+// Cached, rebuilt in the background at most every 5 minutes, and straight
+// away when staff save a change (revalidatePath in the admin actions).
+export const revalidate = 300;
 
 export default async function HomePage() {
 	const supabase = await createClient();

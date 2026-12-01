@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient as createClient } from "@/lib/supabase/public";
 import type { MassSchedule } from "@/types/database";
 import { siteConfig } from "@/lib/site-config";
 import { formatTime } from "@/lib/time";
