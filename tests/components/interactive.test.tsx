@@ -236,12 +236,41 @@ describe("SiteHeader", () => {
     Object.defineProperty(window, "scrollY", { value: 0, writable: true, configurable: true });
   });
 
-  it("links home and to every nav page", () => {
+  it("links home from the logo and to every nav page", () => {
     render(<SiteHeader />);
     expect(screen.getByRole("link", { name: "St. Patrick's Catholic Church — home" })).toHaveAttribute("href", "/");
-    for (const label of ["Home", "About Us", "Events", "Mass Schedule", "Projects"]) {
+    for (const label of ["About Us", "Events", "Mass Schedule", "Projects"]) {
       expect(screen.getByRole("link", { name: label })).toBeInTheDocument();
     }
+    expect(screen.queryByRole("link", { name: "Home" })).not.toBeInTheDocument();
+  });
+
+  it("ends the bar with a Make a Pledge button to the pledge form, after Projects", () => {
+    const { container } = render(<SiteHeader />);
+    const desktop = container.querySelector("nav")!;
+    const links = within(desktop).getAllByRole("link");
+    expect(links.at(-2)).toHaveTextContent("Projects");
+    expect(links.at(-1)).toHaveAccessibleName("Make a Pledge");
+    expect(links.at(-1)).toHaveAttribute("href", "/harvest#pledge");
+  });
+
+  it("switches the pledge button from gold over the hero to green once scrolled", () => {
+    render(<SiteHeader />);
+    const button = screen.getByRole("link", { name: "Make a Pledge" });
+    expect(button.className).toContain("bg-sp-gold-light");
+    act(() => {
+      (window as { scrollY: number }).scrollY = 200;
+      window.dispatchEvent(new Event("scroll"));
+    });
+    expect(button.className).toContain("bg-sp-green");
+  });
+
+  it("includes the pledge button in the mobile menu", async () => {
+    render(<SiteHeader />);
+    await userEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    const pledges = screen.getAllByRole("link", { name: "Make a Pledge" });
+    expect(pledges).toHaveLength(2);
+    expect(pledges[1]).toHaveAttribute("href", "/harvest#pledge");
   });
 
   it("opens and closes the mobile menu", async () => {

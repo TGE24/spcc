@@ -49,11 +49,11 @@ describe("siteConfig", () => {
   it("lists nav links as same-site paths", async () => {
     vi.resetModules();
     const { siteConfig } = await import("@/lib/site-config");
+    // No "Home" link: the logo links home.
     expect(siteConfig.navLinks.map((l) => l.href)).toEqual([
-      "/",
-      "/about",
       "/events",
       "/mass-schedule",
+      "/about",
       "/projects",
     ]);
   });

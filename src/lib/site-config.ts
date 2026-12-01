@@ -35,10 +35,9 @@ export const siteConfig = {
 	email: "hello@saintpatrickbasorun.org",
 	facebookUrl: "https://www.facebook.com/spccbasorunibadan",
 	navLinks: [
-		{ href: "/", label: "Home" },
-		{ href: "/about", label: "About Us" },
 		{ href: "/events", label: "Events" },
 		{ href: "/mass-schedule", label: "Mass Schedule" },
+		{ href: "/about", label: "About Us" },
 		{ href: "/projects", label: "Projects" },
 	],
 };

@@ -18,6 +18,8 @@ import { siteConfig } from "@/lib/site-config";
 import { CloseIcon, LogoMark, MenuIcon } from "./icons";
 
 const SCROLL_THRESHOLD = 40;
+// The one call to action in the bar: the Harvest pledge form.
+const PLEDGE_HREF = "/harvest#pledge";
 
 export function SiteHeader() {
 	const [scrolled, setScrolled] = useState(false);
@@ -50,7 +52,7 @@ export function SiteHeader() {
 			}`}
 		>
 			<div
-				className={`flex items-center justify-between gap-4 rounded-full px-6 py-3 backdrop-blur-md transition-all duration-300 md:px-10 ${
+				className={`flex items-center justify-between gap-4 rounded-full px-6 py-3 backdrop-blur-md transition-all duration-300 lg:px-10 ${
 					scrolled
 						? "border border-black/5 bg-white/95 shadow-lg shadow-black/10"
 						: "border-2 border-sp-gold/70 bg-white/10"
@@ -86,12 +88,12 @@ export function SiteHeader() {
 					<LogoMark className="size-10 shrink-0 sm:hidden" />
 				</Link>
 
-				<nav className="hidden items-center gap-2 md:flex lg:gap-5">
+				<nav className="hidden items-center gap-1 md:flex lg:gap-4">
 					{siteConfig.navLinks.map((link) => (
 						<Link
 							key={link.href}
 							href={link.href}
-							className={`rounded px-2 py-1 text-sm font-medium transition-colors duration-300 ${
+							className={`rounded px-2 py-1 text-sm font-medium whitespace-nowrap transition-colors duration-300 ${
 								scrolled
 									? "text-gray-700 hover:text-brand-600"
 									: "text-white hover:text-sp-gold-light"
@@ -100,6 +102,18 @@ export function SiteHeader() {
 							{link.label}
 						</Link>
 					))}
+					<Link
+						href={PLEDGE_HREF}
+						aria-label="Make a Pledge"
+						className={`ml-1 rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap transition-all duration-300 active:scale-[0.97] lg:ml-2 lg:px-5 ${
+							scrolled
+								? "bg-sp-green text-sp-parchment hover:bg-sp-vestment"
+								: "bg-sp-gold-light text-sp-green hover:bg-sp-parchment"
+						}`}
+					>
+						<span className="lg:hidden">Pledge</span>
+						<span className="hidden lg:inline">Make a Pledge</span>
+					</Link>
 				</nav>
 
 				<button
@@ -131,6 +145,12 @@ export function SiteHeader() {
 							{link.label}
 						</Link>
 					))}
+					<Link
+						href={PLEDGE_HREF}
+						className="mt-1 rounded-xl bg-sp-green px-4 py-3 text-center text-sm font-semibold text-sp-parchment transition-colors hover:bg-sp-vestment"
+					>
+						Make a Pledge
+					</Link>
 				</nav>
 			)}
 		</div>
