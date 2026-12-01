@@ -73,6 +73,11 @@ click Run, then move to the next):
 10. `supabase/migrations/0010_hero_defaults_and_event_recaps.sql` — adds the
     editable default hero headline, and the cover photo + write-up fields
     shown on past events' pages
+11. `supabase/migrations/0011_baptism_particulars.sql` — adds the baptism
+    request's particulars and the baptism / practice schedule
+12. `supabase/migrations/0012_parish_milestones.sql` — adds the dated
+    milestones shown on the About page timeline (managed from Parish
+    History in the admin)
 
 (If you'd rather use the Supabase CLI instead of pasting into the SQL editor,
 that works too — `npx supabase link --project-ref <your-project-ref>` then

@@ -31,6 +31,16 @@ export interface ParishHistory {
   updated_at: string;
 }
 
+// One dated entry on the /about timeline (0012).
+export interface ParishMilestone {
+  id: string;
+  year: number;
+  title: string;
+  body: string | null;
+  image_url: string | null;
+  created_at: string;
+}
+
 export interface Organization {
   id: string;
   name: string;
