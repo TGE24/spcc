@@ -58,14 +58,14 @@ export function UpcomingEventCard({
 	featured?: boolean;
 }) {
 	const { weekday } = eventDateParts(event);
-	const muted = featured ? "text-white/80" : "text-gray-500";
+	const muted = featured ? "text-white/80" : "text-sp-muted";
 
 	return (
 		<article
 			className={`group flex h-full flex-col rounded-3xl p-6 transition-all duration-300 md:p-8 ${
 				featured
 					? "bg-brand-600 text-white shadow-xl shadow-brand-600/20"
-					: "border border-gray-200 bg-white text-gray-900 hover:-translate-y-1 hover:border-brand-600/30 hover:shadow-lg hover:shadow-black/5"
+					: "border border-sp-gold/30 bg-white text-sp-ink hover:-translate-y-1 hover:border-brand-600/30 hover:shadow-lg hover:shadow-black/5"
 			}`}
 		>
 			<div className="flex items-start justify-between gap-4">
@@ -102,7 +102,7 @@ export function UpcomingEventCard({
 			{event.description && (
 				<p
 					className={`mt-5 line-clamp-4 text-base leading-relaxed ${
-						featured ? "text-white/90" : "text-gray-500"
+						featured ? "text-white/90" : "text-sp-muted"
 					}`}
 				>
 					{event.description}
@@ -162,14 +162,14 @@ export function PastEventCard({
 			</div>
 			<div className="mt-4 flex items-start justify-between gap-4 px-1">
 				<div className="min-w-0">
-					<h3 className="text-xl font-semibold tracking-tight text-gray-900 text-balance transition-colors duration-200 group-hover:text-brand-600">
+					<h3 className="text-xl font-semibold tracking-tight text-sp-ink text-balance transition-colors duration-200 group-hover:text-brand-600">
 						{event.title}
 					</h3>
 					{event.location && (
-						<p className="mt-1 text-sm text-gray-500">{event.location}</p>
+						<p className="mt-1 text-sm text-sp-muted">{event.location}</p>
 					)}
 				</div>
-				<ArrowUpRightIcon className="mt-1 size-5 shrink-0 text-gray-900 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand-600" />
+				<ArrowUpRightIcon className="mt-1 size-5 shrink-0 text-sp-ink transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand-600" />
 			</div>
 		</Link>
 	);

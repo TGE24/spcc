@@ -1,0 +1,84 @@
+// Hero for every inner public page, in the home page's language: the
+// page's photo settling slowly into place (or, with no photo yet, a St.
+// Patrick Green field lit from above with gold), a dark scrim, the title in
+// Cinzel, the gold rule-and-cross ornament, a line of subtext, and an
+// optional slot for page-specific extras (section links, founding year).
+import type { ReactNode } from "react";
+import { SiteHeader } from "@/components/site-header";
+import { Ornament } from "./ornament";
+import { photoSlot } from "@/lib/photos";
+
+export function PageHero({
+	title,
+	subtitle,
+	photo,
+	slot,
+	children,
+	scrollTo,
+	scrollLabel = "Scroll to content",
+	tall = false,
+}: {
+	title: string;
+	subtitle?: ReactNode;
+	/** A photo URL (e.g. an event cover). Wins over `slot`. */
+	photo?: string | null;
+	/** A public/images slot, used only if its file exists. */
+	slot?: string;
+	children?: ReactNode;
+	/** Adds a nodding scroll cue linking to this anchor id. */
+	scrollTo?: string;
+	scrollLabel?: string;
+	tall?: boolean;
+}) {
+	const image = photo ?? (slot ? photoSlot(slot) : null);
+
+	return (
+		<section
+			className={`relative flex items-center justify-center overflow-hidden bg-sp-green ${
+				tall ? "h-[78vh] min-h-130" : "min-h-[62vh] py-36"
+			}`}
+		>
+			{image ? (
+				// eslint-disable-next-line @next/next/no-img-element
+				<img
+					src={image}
+					alt=""
+					className="absolute inset-0 h-full w-full animate-[about-settle_14s_cubic-bezier(0.16,1,0.3,1)_both] object-cover"
+				/>
+			) : (
+				<div
+					aria-hidden
+					className="absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_0%,rgb(215_186_120/0.16),transparent_70%),radial-gradient(60%_50%_at_100%_100%,rgb(47_90_52/0.6),transparent_70%)]"
+				/>
+			)}
+			{image && <div className="absolute inset-0 bg-black/55" />}
+			<div className="absolute inset-0 bg-linear-to-b from-black/40 via-transparent to-[#0b1f14]/80" />
+			<SiteHeader />
+
+			<div className="relative flex max-w-3xl animate-[hero-in_1100ms_cubic-bezier(0.22,1,0.36,1)_both] flex-col items-center px-6 pt-16 text-center">
+				<h1 className="font-display text-4xl leading-[1.12] font-bold text-balance text-sp-parchment drop-shadow-[0_2px_24px_rgba(0,0,0,0.35)] sm:text-5xl md:text-6xl">
+					{title}
+				</h1>
+				<Ornament className="mt-6 text-sp-gold-light" />
+				{subtitle && (
+					<p className="mt-6 max-w-xl text-base leading-relaxed text-pretty text-sp-parchment/85 md:text-lg">
+						{subtitle}
+					</p>
+				)}
+				{children}
+			</div>
+
+			{scrollTo && (
+				<a
+					href={`#${scrollTo}`}
+					aria-label={scrollLabel}
+					className="absolute bottom-8 left-1/2 flex size-11 -translate-x-1/2 items-center justify-center rounded-full border border-sp-parchment/30 text-sp-parchment/80 transition-colors hover:border-sp-gold-light hover:text-sp-gold-light"
+				>
+					<svg viewBox="0 0 20 20" fill="none" className="size-5 animate-[scroll-cue_2.4s_ease-in-out_infinite]" aria-hidden>
+						<path d="M5 8l5 5 5-5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+					</svg>
+				</a>
+			)}
+		</section>
+	);
+}

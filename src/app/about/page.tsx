@@ -1,23 +1,30 @@
-// About Us — implemented from Figma node 19:309. Combines two PRD modules
-// that the design itself pairs together: Parish History (§5.3) and
-// Organizations (§5.4, shown here as a quick-glance pill list linking to the
-// full /organizations page for details).
+// About Us: the parish's story, told in the home page's visual language.
 //
-// Historical Images Gallery (Milestone 6): there's no DB table for this —
-// it's a handful of archival photos, not editable records — so it reuses
-// the PlaceholderImage static-slot pattern with four named slots. Staff
-// drop files into public/images/about/history-gallery-N.jpg (see
-// public/images/README.md); each renders automatically once present, and a
-// missing slot just shows its placeholder rather than an empty gap.
+//   1. Hero: the church photo settling slowly into place under the parish
+//      name in Cinzel, with the founding year when it's known.
+//   2. Our History: the history text from /admin/history as a pastoral
+//      letter (drop-cap lead), beside the founding facts.
+//   3. Through the years: the dated milestones (0012) on a gold thread that
+//      draws as you scroll (components/about/history-timeline.tsx).
+//   4. Archival photos, when any have been added to public/images/about.
+//   5. A green band on what parish life asks of us, then the groups
+//      register shared with the home page, and a welcome to close.
+//
+// Photo slots render only when their file exists: a history page with
+// "Add public/images/…" boxes in it reads as unfinished.
 import type { Metadata } from "next";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { safeQuery } from "@/lib/supabase/safe-query";
-import type { ParishHistory, Organization } from "@/types/database";
-import { SiteHeader } from "@/components/site-header";
+import type { Organization, ParishHistory, ParishMilestone } from "@/types/database";
 import { SiteFooter } from "@/components/site-footer";
-import { PlaceholderImage } from "@/components/placeholder-image";
 import { Reveal } from "@/components/reveal";
+import { HistoryTimeline, type TimelineItem } from "@/components/about/history-timeline";
+import { CommunityGroups } from "@/components/community-groups";
+import { PageHero } from "@/components/page/page-hero";
+import { Ornament } from "@/components/page/ornament";
+import { WelcomeClose } from "@/components/page/welcome-close";
+import { photoSlot as photo } from "@/lib/photos";
+import { formatDayLong } from "@/lib/time";
 
 const DEFAULT_HISTORY = [
 	"Our parish was founded with a deep desire to create a place of worship and community for God's people.",
@@ -26,241 +33,216 @@ const DEFAULT_HISTORY = [
 ];
 
 const MISSION_POINTS = [
-	{
-		title: "Grow in faith",
-		body: "Through prayer, teachings, and the sacraments",
-	},
-	{
-		title: "Build meaningful relationships",
-		body: "Within a loving and supportive community",
-	},
-	{ title: "Serve others", body: "Through outreach and acts of compassion" },
-	{ title: "Participate actively", body: "In church programs and activities" },
+	{ title: "Grow in faith", body: "Through prayer, teachings, and the sacraments." },
+	{ title: "Build meaningful relationships", body: "Within a loving and supportive community." },
+	{ title: "Serve others", body: "Through outreach and acts of compassion." },
+	{ title: "Participate actively", body: "In church programs and activities." },
 ];
 
-const HISTORY_GALLERY_SLOTS = [
-	"about/history-gallery-1",
-	"about/history-gallery-2",
-	"about/history-gallery-3",
-	"about/history-gallery-4",
-];
+const ARCHIVE_SLOTS = [1, 2, 3, 4].map((n) => `about/history-gallery-${n}`);
 
 export const metadata: Metadata = {
 	title: "About Us",
 	description:
-		"The history of Saint Patrick Parish, our clergy, and the community that makes up parish life.",
+		"The story of St. Patrick's Catholic Church, Basorun: our history, the milestones that shaped the parish, and the community that makes up parish life.",
 	alternates: { canonical: "/about" },
 };
 
 export default async function AboutPage() {
 	const supabase = await createClient();
-	const [history, organizations] = await Promise.all([
+	const [history, milestones, organizations] = await Promise.all([
+		safeQuery(supabase.from("parish_history").select("*").limit(1).maybeSingle<ParishHistory>()),
 		safeQuery(
 			supabase
-				.from("parish_history")
+				.from("parish_milestones")
 				.select("*")
-				.limit(1)
-				.maybeSingle<ParishHistory>(),
+				.order("year", { ascending: true })
+				.order("created_at", { ascending: true })
+				.returns<ParishMilestone[]>(),
 		),
-		safeQuery(
-			supabase
-				.from("organizations")
-				.select("*")
-				.order("name")
-				.returns<Organization[]>(),
-		),
+		safeQuery(supabase.from("organizations").select("id, name, meeting_schedule").order("name").returns<Organization[]>()),
 	]);
 
-	const historyParagraphs = history?.content
-		? history.content.split("\n").filter(Boolean)
+	const historyParagraphs = history?.content?.trim()
+		? history.content.split("\n").map((p) => p.trim()).filter(Boolean)
 		: DEFAULT_HISTORY;
+	const [lead, ...rest] = historyParagraphs;
+	const foundingYear = history?.founding_date ? history.founding_date.slice(0, 4) : null;
+
+	// The timeline: saved milestones; or, before any exist, the founding
+	// itself when its date is known. A closing "today" stop ends the thread.
+	const stops: TimelineItem[] = (milestones ?? []).map((m) => ({
+		id: m.id,
+		year: String(m.year),
+		title: m.title,
+		body: m.body,
+		imageUrl: m.image_url,
+	}));
+	if (stops.length === 0 && history?.founding_date) {
+		stops.push({
+			id: "founded",
+			year: foundingYear!,
+			title: "The parish is founded",
+			body: history.founding_priest ? `Under ${history.founding_priest}.` : null,
+		});
+	}
+	if (stops.length > 0) {
+		stops.push({
+			id: "today",
+			year: "Today",
+			title: "Our story continues",
+			body: "Every Mass, baptism and gathering adds to it. Come and be part of the next chapter.",
+			closing: true,
+		});
+	}
+
+	const heroPhoto = photo("about/hero");
+	const historyPhoto = photo("about/history");
+	const communityPhoto = photo("about/community");
+	const archive = ARCHIVE_SLOTS.map(photo).filter((src): src is string => Boolean(src));
 
 	return (
 		<main className="flex-1">
-			<section className="relative min-h-[60vh] overflow-hidden">
-				<PlaceholderImage
-					slot="about/hero"
-					label="Hero photo"
-					className="absolute inset-0 h-full w-full"
-				/>
-				<div className="absolute inset-0 bg-[#1b1919]/41" />
-				<SiteHeader />
-				<div className="absolute left-1/2 top-[60%] w-[92%] max-w-175 -translate-x-1/2 -translate-y-1/2 text-center text-white">
-					<h1 className="text-3xl font-bold md:text-5xl">About Our Parish</h1>
-					<p className="mx-auto mt-5 max-w-150 text-base md:text-lg">
-						We are a welcoming Catholic community dedicated to worship, service,
-						and spiritual growth. Our parish is a place where faith comes alive,
-						and everyone is invited to belong.
+			{/* 1 · Hero */}
+			<PageHero
+				tall
+				title="About Our Parish"
+				photo={heroPhoto}
+				scrollTo="story"
+				scrollLabel="Read our story"
+				subtitle="A welcoming Catholic community in Basorun, Ibadan, dedicated to worship, service and spiritual growth, where everyone is invited to belong."
+			>
+				{foundingYear && (
+					<p className="mt-5 font-display text-sm tracking-[0.18em] text-sp-gold-light">
+						Serving Basorun since {foundingYear}
 					</p>
-				</div>
-			</section>
+				)}
+			</PageHero>
 
-			<section className="max-w-360 mx-auto px-6 py-16 text-center md:px-25">
-				<Reveal>
-					<h2 className="text-3xl font-semibold text-[#022914] md:text-4xl">
-						Our History
-					</h2>
-					<div className="mx-auto mt-8 max-w-3xl space-y-6 text-lg text-[#022914] md:text-xl">
-						{historyParagraphs.map((p, i) => (
-							<p key={i}>{p}</p>
-						))}
-						{history?.founding_date && (
-							<p className="text-base text-gray-500">
-								Founded {new Date(history.founding_date).toLocaleDateString()}
-								{history.founding_priest
-									? ` by ${history.founding_priest}`
-									: ""}
-							</p>
+			{/* 2 · Our History */}
+			<section id="story" className="max-w-360 mx-auto scroll-mt-20 px-6 py-20 md:px-25 md:py-28">
+				<div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-20">
+					<Reveal className="lg:pt-2">
+						<h2 className="font-display text-3xl leading-tight font-semibold text-sp-green md:text-5xl">
+							Our History
+						</h2>
+						<span aria-hidden className="mt-6 block h-0.5 w-14 bg-sp-gold" />
+						{(history?.founding_date || history?.founding_priest) && (
+							<dl className="mt-10 divide-y divide-sp-gold/30 border-y border-sp-gold/30">
+								{history.founding_date && (
+									<div className="py-4">
+										<dt className="text-sm text-sp-muted">Founded</dt>
+										<dd className="mt-1 font-display text-xl text-sp-green">
+											{formatDayLong(history.founding_date)}
+										</dd>
+									</div>
+								)}
+								{history.founding_priest && (
+									<div className="py-4">
+										<dt className="text-sm text-sp-muted">Founding priest</dt>
+										<dd className="mt-1 font-display text-xl text-sp-green">{history.founding_priest}</dd>
+									</div>
+								)}
+							</dl>
 						)}
-					</div>
-				</Reveal>
-				<Reveal
-					delay={100}
-					className="mx-auto mt-10 max-w-3xl overflow-hidden rounded-3xl group"
-				>
-					<PlaceholderImage
-						slot="about/history"
-						label="Church interior photo"
-						className="h-75 transition-transform duration-500 ease-out group-hover:scale-105 md:h-125"
-					/>
-				</Reveal>
+					</Reveal>
 
-				{/* Historical Images Gallery (Milestone 6) */}
-				<div className="mx-auto mt-6 grid max-w-3xl grid-cols-2 gap-4 md:grid-cols-4">
-					{HISTORY_GALLERY_SLOTS.map((slot, i) => (
-						<Reveal
-							key={slot}
-							delay={i * 80}
-							className="overflow-hidden rounded-xl group"
-						>
-							<PlaceholderImage
-								slot={slot}
-								label="Archival photo"
-								className="aspect-square transition-transform duration-500 ease-out group-hover:scale-105"
-							/>
-						</Reveal>
-					))}
-				</div>
-			</section>
-
-			<section className="max-w-360 mx-auto band px-6 py-16 md:px-25">
-				<Reveal className="mx-auto max-w-3xl text-center">
-					<h2 className="text-3xl font-semibold tracking-tight text-gray-900 md:text-4xl">
-						PARISH GROUPS &amp; SOCIETIES
-					</h2>
-					<p className="mt-5 text-lg text-gray-500 md:text-xl">
-						{`Saint Patrick is home to various groups and societies that cater to the diverse interests and needs of our parishioners. Whether you are looking to deepen your faith, serve others, or connect with fellow parishioners, there is a group for you.`}
-					</p>
-					<Link
-						href="/organizations"
-						className="mt-8 inline-block rounded-3xl bg-brand-600 px-7 py-5 text-lg text-white transition-all duration-200 hover:bg-brand-700 hover:shadow-lg hover:shadow-brand-600/25 active:scale-[0.97]"
-					>
-						Join Group
-					</Link>
-				</Reveal>
-
-				<Reveal
-					delay={100}
-					className="mx-auto mt-12 flex max-w-4xl flex-wrap justify-center gap-4"
-				>
-					{(organizations && organizations.length > 0
-						? organizations.map((o) => o.name)
-						: [
-								"Church Wardens",
-								"Lectors",
-								"Choir",
-								"CYON",
-								"Young Christian Workers (YCW)",
-								"Catholic Men Organization (CMO)",
-								"Catholic Women Organization (CWO)",
-							]
-					).map((name) => (
-						<Link
-							key={name}
-							href="/organizations"
-							className="rounded-lg border border-gray-300 bg-white px-8 py-3 text-sm font-semibold text-gray-700 transition-all duration-200 hover:border-brand-600 hover:text-brand-600 hover:shadow-sm active:scale-[0.97]"
-						>
-							{name}
-						</Link>
-					))}
-				</Reveal>
-			</section>
-
-			<section className="max-w-360 mx-auto px-6 py-16 md:px-25">
-				<Reveal>
-					<p className="text-sm font-semibold text-brand-600">Our Community</p>
-					<h2 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight text-gray-900 md:text-4xl">
-						Our parish is more than a place of worship—it is a family.
-					</h2>
-					<p className="mt-4 max-w-2xl text-lg text-gray-500">
-						Through our various groups, ministries, and organizations, we create
-						opportunities for every member to find connection and purpose within
-						the church. We encourage our members to:
-					</p>
-				</Reveal>
-
-				<div className="mt-12 grid gap-10 md:grid-cols-2">
-					<Reveal className="space-y-1">
-						{MISSION_POINTS.map((point) => (
-							<div
-								key={point.title}
-								className="border-l-4 border-gray-200 py-4 pl-6 first:border-brand-600"
-							>
-								<p className="text-lg font-medium text-gray-900">
-									{point.title}
-								</p>
-								<p className="text-gray-500">{point.body}</p>
+					<Reveal delay={120}>
+						<p className="text-xl leading-relaxed font-medium text-pretty text-sp-green first-letter:float-left first-letter:mt-1 first-letter:mr-2 first-letter:font-display first-letter:font-bold first-letter:text-[4.25rem] first-letter:leading-[0.8] first-letter:text-sp-gold-text md:text-2xl md:leading-relaxed">
+							{lead}
+						</p>
+						{rest.length > 0 && (
+							<div className="mt-6 space-y-5 text-lg leading-relaxed text-pretty text-sp-muted">
+								{rest.map((p, i) => (
+									<p key={i}>{p}</p>
+								))}
 							</div>
+						)}
+					</Reveal>
+				</div>
+
+				{historyPhoto && (
+					<Reveal delay={160} className="mx-auto mt-16 max-w-6xl overflow-hidden rounded-3xl shadow-xl shadow-black/10">
+						{/* eslint-disable-next-line @next/next/no-img-element */}
+						<img src={historyPhoto} alt="Inside St. Patrick's Catholic Church, Basorun" className="aspect-[16/7] w-full object-cover" />
+					</Reveal>
+				)}
+			</section>
+
+			{/* 3 · Through the years */}
+			{stops.length > 0 && (
+				<section className="max-w-360 mx-auto band px-6 py-20 md:px-25 md:py-28" aria-labelledby="timeline-title">
+					<Reveal className="mx-auto mb-16 max-w-2xl text-center md:mb-24">
+						<h2 id="timeline-title" className="font-display text-3xl font-semibold text-sp-green md:text-5xl">
+							Through the Years
+						</h2>
+						<Ornament className="mt-6 justify-center text-sp-gold" />
+					</Reveal>
+					<HistoryTimeline items={stops} />
+				</section>
+			)}
+
+			{/* 4 · From the archive */}
+			{archive.length > 0 && (
+				<section className="max-w-360 mx-auto px-6 py-20 md:px-25">
+					<Reveal>
+						<h2 className="font-display text-3xl font-semibold text-sp-green md:text-4xl">From the Archive</h2>
+					</Reveal>
+					<ul className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
+						{archive.map((src, i) => (
+							<li key={src}>
+								<Reveal delay={i * 90} className="group overflow-hidden rounded-2xl">
+									{/* eslint-disable-next-line @next/next/no-img-element */}
+									<img
+										src={src}
+										alt={`Archival photo ${i + 1} of the parish`}
+										className="aspect-square w-full object-cover sepia-[0.25] transition-[filter,transform] duration-700 ease-out group-hover:scale-105 group-hover:sepia-0"
+									/>
+								</Reveal>
+							</li>
 						))}
-					</Reveal>
-					<Reveal delay={150} className="overflow-hidden rounded-2xl group">
-						<PlaceholderImage
-							slot="about/community"
-							label="Community photo"
-							className="h-87.5 transition-transform duration-500 ease-out group-hover:scale-105 md:h-128.5"
-						/>
-					</Reveal>
+					</ul>
+				</section>
+			)}
+
+			{/* 5 · Parish life */}
+			<section className="band-green max-w-360 mx-auto px-6 py-20 md:px-25 md:py-28">
+				<div className={`grid items-center gap-14 ${communityPhoto ? "lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-20" : ""}`}>
+					<div>
+						<Reveal className="max-w-2xl">
+							<h2 className="font-display text-3xl leading-tight font-semibold text-balance text-sp-parchment md:text-5xl">
+								More than a place of worship. A family.
+							</h2>
+							<p className="mt-5 text-lg leading-relaxed text-sp-sage/85 md:text-xl">
+								Through our groups, ministries and organizations, every member can find connection and
+								purpose in the life of the church. We encourage one another to:
+							</p>
+						</Reveal>
+						<ul className={`mt-12 grid border-t border-sp-gold/30 sm:grid-cols-2 ${communityPhoto ? "" : "lg:grid-cols-4"}`}>
+							{MISSION_POINTS.map((point, i) => (
+								<li key={point.title} className="border-b border-sp-gold/30 py-7 sm:pr-8">
+									<Reveal delay={i * 110}>
+										<h3 className="font-display text-xl font-semibold text-sp-gold-light md:text-2xl">{point.title}</h3>
+										<p className="mt-2 leading-relaxed text-sp-parchment/85">{point.body}</p>
+									</Reveal>
+								</li>
+							))}
+						</ul>
+					</div>
+					{communityPhoto && (
+						<Reveal delay={160} className="overflow-hidden rounded-3xl shadow-2xl shadow-black/30 ring-1 ring-sp-gold/25">
+							{/* eslint-disable-next-line @next/next/no-img-element */}
+							<img src={communityPhoto} alt="Parishioners of St. Patrick's together" className="aspect-4/5 w-full object-cover" />
+						</Reveal>
+					)}
 				</div>
 			</section>
 
-			<section className="max-w-360 mx-auto px-6 py-16 md:px-25">
-				<Reveal className="mx-auto max-w-4xl rounded-2xl bg-gray-50 p-10 text-center md:p-16">
-					<h2 className="text-3xl font-semibold tracking-tight text-gray-900 md:text-4xl">
-						You Are Always Welcome
-					</h2>
-					<div className="mx-auto mt-5 max-w-2xl space-y-4 text-lg text-gray-500 md:text-xl">
-						<p>
-							Whether you are visiting for the first time or looking for a
-							spiritual home, we invite you to join us in worship and
-							fellowship.
-						</p>
-						<p>
-							Come as you are, and be part of a community that cares, supports,
-							and grows together in faith.
-						</p>
-					</div>
-					<div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-						<Link
-							href="/organizations"
-							className="rounded-3xl bg-brand-600 px-7 py-5 text-lg text-white transition-all duration-200 hover:bg-brand-700 hover:shadow-lg hover:shadow-brand-600/25 active:scale-[0.97]"
-						>
-							Learn More About Our Programs
-						</Link>
-						<Link
-							href="/mass-schedule"
-							className="rounded-3xl border border-brand-600 px-7 py-5 text-lg text-brand-600 transition-all duration-200 hover:bg-brand-50 active:scale-[0.97]"
-						>
-							View Mass Schedule
-						</Link>
-						<Link
-							href="/organizations"
-							className="rounded-3xl px-7 py-5 text-lg text-brand-600 transition-all duration-200 hover:bg-brand-50 active:scale-[0.97]"
-						>
-							Join a Group
-						</Link>
-					</div>
-				</Reveal>
-			</section>
+			{/* 6 · Groups (shared with the home page) */}
+			<CommunityGroups groups={organizations} />
+
+			{/* 7 · Welcome */}
+			<WelcomeClose />
 
 			<SiteFooter />
 		</main>

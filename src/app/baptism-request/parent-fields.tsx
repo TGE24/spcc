@@ -44,7 +44,7 @@ export function ParentFields({ inputClass, labelClass }: { inputClass: string; l
           />
         </div>
       </div>
-      <p id="parents-hint" className="text-xs text-gray-500">
+      <p id="parents-hint" className="text-xs text-sp-muted">
         Enter at least one parent or guardian.
       </p>
     </div>

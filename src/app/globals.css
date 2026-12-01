@@ -127,6 +127,29 @@ html {
 }
 
 /* Home hero copy entrance (src/components/hero-content.tsx). */
+/* About page hero: the church photo settles slowly into place, like a
+   camera easing in on an old photograph. */
+@keyframes about-settle {
+  from {
+    transform: scale(1.14);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Scroll cue: a slow, small nod downward. */
+@keyframes scroll-cue {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translateY(6px);
+    opacity: 1;
+  }
+}
+
 @keyframes hero-in {
   from {
     opacity: 0;

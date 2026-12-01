@@ -1,80 +1,83 @@
-// Parish Projects listing (PRD §5.9) — building/development projects with
-// budget details and progress updates, so parishioners can see where
-// resources are going.
+// Parish Projects (PRD §5.9): what the parish is building, with budgets and
+// progress, managed from /admin/projects. Each project is a gold-ruled
+// entry with its facts set out beside the description.
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { safeQuery } from "@/lib/supabase/safe-query";
 import type { Project } from "@/types/database";
-import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { PlaceholderImage } from "@/components/placeholder-image";
 import { Reveal } from "@/components/reveal";
+import { PageHero } from "@/components/page/page-hero";
+import { WelcomeClose } from "@/components/page/welcome-close";
 
 export const metadata: Metadata = {
-  title: "Parish Projects",
-  description:
-    "Ongoing and completed projects at Saint Patrick Parish, with budgets and progress updates.",
-  alternates: { canonical: "/projects" },
+	title: "Parish Projects",
+	description: "Ongoing and completed projects at Saint Patrick Parish, with budgets and progress updates.",
+	alternates: { canonical: "/projects" },
 };
 
 export default async function ProjectsPage() {
-  const supabase = await createClient();
-  const projects = await safeQuery(
-    supabase.from("projects").select("*").order("created_at", { ascending: false }).returns<Project[]>()
-  );
+	const supabase = await createClient();
+	const projects = await safeQuery(
+		supabase.from("projects").select("*").order("created_at", { ascending: false }).returns<Project[]>(),
+	);
 
-  return (
-    <main className="flex-1">
-      <section className="relative min-h-[60vh] overflow-hidden">
-        <PlaceholderImage slot="projects/hero" label="Hero photo" className="absolute inset-0 h-full w-full" />
-        <div className="absolute inset-0 bg-[#1b1919]/45" />
-        <SiteHeader />
-        <div className="absolute left-1/2 top-[62%] w-[92%] max-w-[700px] -translate-x-1/2 -translate-y-1/2 text-center text-white">
-          <h1 className="text-3xl font-bold md:text-5xl">Parish Projects</h1>
-          <p className="mx-auto mt-5 max-w-[600px] text-base md:text-lg">
-            See what we&rsquo;re building together as a community.
-          </p>
-        </div>
-      </section>
+	return (
+		<main className="flex-1">
+			<PageHero
+				title="Parish Projects"
+				slot="projects/hero"
+				subtitle="See what we’re building together as a community."
+			/>
 
-      <section className="max-w-[1440px] mx-auto px-6 py-16 md:px-[100px]">
-        {!projects || projects.length === 0 ? (
-          <p className="mx-auto max-w-2xl text-center text-lg text-gray-500">
-            No projects posted yet — check back soon.
-          </p>
-        ) : (
-          <div className="mx-auto flex max-w-3xl flex-col gap-6">
-            {projects.map((project, i) => (
-              <Reveal
-                key={project.id}
-                delay={Math.min(i, 5) * 80}
-                className="rounded-2xl border border-gray-200 bg-white p-6 transition-shadow duration-300 hover:shadow-md md:p-8"
-              >
-                <h2 className="text-xl font-semibold text-gray-900 md:text-2xl">{project.title}</h2>
-                {project.description && (
-                  <p className="mt-2 text-sm text-gray-500 md:text-base">{project.description}</p>
-                )}
-                <div className="mt-5 grid gap-4 md:grid-cols-2">
-                  {project.budget_details && (
-                    <div>
-                      <p className="text-sm font-semibold text-brand-600">Budget</p>
-                      <p className="mt-1 text-sm text-gray-600">{project.budget_details}</p>
-                    </div>
-                  )}
-                  {project.progress_update && (
-                    <div>
-                      <p className="text-sm font-semibold text-brand-600">Progress</p>
-                      <p className="mt-1 text-sm text-gray-600">{project.progress_update}</p>
-                    </div>
-                  )}
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        )}
-      </section>
+			<section className="max-w-360 mx-auto px-6 py-20 md:px-25 md:py-24">
+				<div className="mx-auto max-w-5xl">
+					{!projects || projects.length === 0 ? (
+						<p className="border-y border-sp-gold/40 py-10 text-center text-lg text-sp-muted">
+							No projects posted yet — check back soon.
+						</p>
+					) : (
+						<ul className="border-t border-sp-gold/40">
+							{projects.map((project, i) => (
+								<li key={project.id} className="border-b border-sp-gold/40">
+									<Reveal
+										delay={Math.min(i, 5) * 80}
+										className="grid gap-8 py-10 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-14 md:py-12"
+									>
+										<div>
+											<h2 className="font-display text-2xl font-semibold text-balance text-sp-green md:text-3xl">
+												{project.title}
+											</h2>
+											{project.description && (
+												<p className="mt-4 text-lg leading-relaxed text-pretty text-sp-muted">{project.description}</p>
+											)}
+										</div>
+										{(project.budget_details || project.progress_update) && (
+											<dl className="divide-y divide-sp-gold/30 self-start border-y border-sp-gold/30">
+												{project.budget_details && (
+													<div className="py-4">
+														<dt className="text-sm text-sp-muted">Budget</dt>
+														<dd className="mt-1 text-sp-ink">{project.budget_details}</dd>
+													</div>
+												)}
+												{project.progress_update && (
+													<div className="py-4">
+														<dt className="text-sm text-sp-muted">Progress</dt>
+														<dd className="mt-1 text-sp-ink">{project.progress_update}</dd>
+													</div>
+												)}
+											</dl>
+										)}
+									</Reveal>
+								</li>
+							))}
+						</ul>
+					)}
+				</div>
+			</section>
 
-      <SiteFooter />
-    </main>
-  );
+			<WelcomeClose primary={{ href: "/harvest", label: "Support through the Harvest" }} />
+			<SiteFooter />
+		</main>
+	);
 }

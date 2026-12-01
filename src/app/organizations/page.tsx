@@ -1,94 +1,90 @@
-// Organizations — full detail listing (PRD §5.4). The About page shows a
-// quick-glance pill list of the same data and links here for the rest:
-// description, mission, meeting schedule, leadership contacts, how to join.
+// Organizations — full detail listing (PRD §5.4). The home and About pages
+// show a short register of the same data and link here (each row deep-links
+// to its group's #org-<id> anchor): description, mission, meeting schedule,
+// leadership contacts, how to join.
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { safeQuery } from "@/lib/supabase/safe-query";
 import type { Organization } from "@/types/database";
-import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { PlaceholderImage } from "@/components/placeholder-image";
 import { Reveal } from "@/components/reveal";
+import { PageHero } from "@/components/page/page-hero";
+import { WelcomeClose } from "@/components/page/welcome-close";
+import { siteConfig } from "@/lib/site-config";
 
 export const metadata: Metadata = {
-  title: "Pious Societies & Organizations",
-  description:
-    "Meet the societies and ministries of Saint Patrick Parish — their mission, meeting times, and how to join.",
-  alternates: { canonical: "/organizations" },
+	title: "Pious Societies & Organizations",
+	description:
+		"Meet the societies and ministries of Saint Patrick Parish — their mission, meeting times, and how to join.",
+	alternates: { canonical: "/organizations" },
 };
 
+const KNOWN_GROUPS =
+	"Church Wardens, Lectors, Choir, CYON, Young Christian Workers (YCW), Catholic Men Organization (CMO), and Catholic Women Organization (CWO)";
+
 export default async function OrganizationsPage() {
-  const supabase = await createClient();
-  const organizations = await safeQuery(
-    supabase.from("organizations").select("*").order("name").returns<Organization[]>()
-  );
+	const supabase = await createClient();
+	const organizations = await safeQuery(
+		supabase.from("organizations").select("*").order("name").returns<Organization[]>(),
+	);
 
-  return (
-    <main className="flex-1">
-      <section className="relative min-h-[60vh] overflow-hidden">
-        <PlaceholderImage slot="organizations/hero" label="Hero photo" className="absolute inset-0 h-full w-full" />
-        <div className="absolute inset-0 bg-[#1b1919]/45" />
-        <SiteHeader />
-        <div className="absolute left-1/2 top-[62%] w-[92%] max-w-[700px] -translate-x-1/2 -translate-y-1/2 text-center text-white">
-          <h1 className="text-3xl font-bold md:text-5xl">Parish Groups &amp; Societies</h1>
-          <p className="mx-auto mt-5 max-w-[600px] text-base md:text-lg">
-            Find your place in our community — every group welcomes new members.
-          </p>
-        </div>
-      </section>
+	return (
+		<main className="flex-1">
+			<PageHero
+				title="Parish Groups & Societies"
+				slot="organizations/hero"
+				subtitle="Find your place in our community. Each group is a way to pray, serve and grow alongside fellow parishioners."
+			/>
 
-      <section className="max-w-[1440px] mx-auto px-6 py-16 md:px-[100px]">
-        {!organizations || organizations.length === 0 ? (
-          <p className="mx-auto max-w-2xl text-center text-lg text-gray-500">
-            Groups will be listed here once the parish office adds them. In the meantime, ask at
-            the parish office about Church Wardens, Lectors, Choir, CYON, Young Christian Workers
-            (YCW), Catholic Men Organization (CMO), and Catholic Women Organization (CWO).
-          </p>
-        ) : (
-          <div className="mx-auto flex max-w-4xl flex-col gap-8">
-            {organizations.map((org, i) => (
-              <Reveal
-                key={org.id}
-                id={`org-${org.id}`}
-                delay={Math.min(i, 5) * 80}
-                className="scroll-mt-28 rounded-2xl border border-gray-200 bg-white p-8 transition-shadow duration-300 hover:shadow-md"
-              >
-                <h2 className="text-2xl font-semibold text-gray-900">{org.name}</h2>
-                {org.description && <p className="mt-3 text-base text-gray-500">{org.description}</p>}
+			<section className="max-w-360 mx-auto px-6 py-20 md:px-25 md:py-24">
+				<div className="mx-auto max-w-5xl">
+					{!organizations || organizations.length === 0 ? (
+						<p className="border-y border-sp-gold/40 py-10 text-center text-lg leading-relaxed text-sp-muted">
+							Groups will be listed here once the parish office adds them. In the meantime, ask at the parish
+							office ({siteConfig.phones[0]}) about {KNOWN_GROUPS}.
+						</p>
+					) : (
+						<ul className="border-t border-sp-gold/40">
+							{organizations.map((org, i) => {
+								const facts = [
+									["Our mission", org.mission],
+									["Meeting schedule", org.meeting_schedule],
+									["Leadership", org.leadership_contacts],
+									["How to join", org.how_to_join],
+								].filter((f): f is [string, string] => Boolean(f[1]));
+								return (
+									<li key={org.id} id={`org-${org.id}`} className="scroll-mt-28 border-b border-sp-gold/40">
+										<Reveal
+											delay={Math.min(i, 5) * 80}
+											className="grid gap-8 py-10 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-14 md:py-12"
+										>
+											<div>
+												<h2 className="font-display text-2xl font-semibold text-balance text-sp-green md:text-3xl">{org.name}</h2>
+												{org.description && (
+													<p className="mt-4 text-lg leading-relaxed text-pretty text-sp-muted">{org.description}</p>
+												)}
+											</div>
+											{facts.length > 0 && (
+												<dl className="grid gap-x-10 gap-y-6 self-start sm:grid-cols-2">
+													{facts.map(([label, value]) => (
+														<div key={label} className="border-t border-sp-gold/30 pt-4">
+															<dt className="text-sm text-sp-muted">{label}</dt>
+															<dd className="mt-1 leading-relaxed text-sp-ink">{value}</dd>
+														</div>
+													))}
+												</dl>
+											)}
+										</Reveal>
+									</li>
+								);
+							})}
+						</ul>
+					)}
+				</div>
+			</section>
 
-                <div className="mt-6 grid gap-6 md:grid-cols-2">
-                  {org.mission && (
-                    <div>
-                      <p className="text-sm font-semibold text-brand-600">Our Mission</p>
-                      <p className="mt-1 text-sm text-gray-600">{org.mission}</p>
-                    </div>
-                  )}
-                  {org.meeting_schedule && (
-                    <div>
-                      <p className="text-sm font-semibold text-brand-600">Meeting Schedule</p>
-                      <p className="mt-1 text-sm text-gray-600">{org.meeting_schedule}</p>
-                    </div>
-                  )}
-                  {org.leadership_contacts && (
-                    <div>
-                      <p className="text-sm font-semibold text-brand-600">Leadership</p>
-                      <p className="mt-1 text-sm text-gray-600">{org.leadership_contacts}</p>
-                    </div>
-                  )}
-                  {org.how_to_join && (
-                    <div>
-                      <p className="text-sm font-semibold text-brand-600">How to Join</p>
-                      <p className="mt-1 text-sm text-gray-600">{org.how_to_join}</p>
-                    </div>
-                  )}
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        )}
-      </section>
-
-      <SiteFooter />
-    </main>
-  );
+			<WelcomeClose />
+			<SiteFooter />
+		</main>
+	);
 }

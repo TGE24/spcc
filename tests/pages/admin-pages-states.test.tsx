@@ -85,6 +85,27 @@ describe("Single-row editors before anything is saved", () => {
     expect(document.querySelector('input[name="id"]')).toHaveValue("");
   });
 
+  it("parish history lists milestones in order and shows add results", async () => {
+    supabase().respond("parish_milestones", "select", {
+      data: [
+        { id: "m1", year: 1962, title: "First Mass", body: "In a rented hall.", image_url: "/m1.jpg", created_at: "" },
+        { id: "m2", year: 1988, title: "Church dedicated", body: null, image_url: null, created_at: "" },
+      ],
+    });
+    render(await HistoryPage({ searchParams: Promise.resolve({ added: "1" }) }));
+    expect(screen.getByText("Milestone added to the timeline.")).toBeInTheDocument();
+    const items = screen.getAllByRole("listitem");
+    expect(items.map((li) => within(li).getByText(/First Mass|Church dedicated/).textContent)).toEqual(["First Mass", "Church dedicated"]);
+    expect(within(items[0]).getByRole("button", { name: "Delete" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Year")).toHaveAttribute("max", "2026");
+  });
+
+  it("parish history shows milestone errors and an empty state", async () => {
+    render(await HistoryPage({ searchParams: Promise.resolve({ error: "Give the milestone a short title." }) }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Give the milestone a short title.");
+    expect(screen.getByText(/No milestones yet/)).toBeInTheDocument();
+  });
+
   it("parish history pre-fills the founding details", async () => {
     supabase().respond("parish_history", "select", {
       data: { id: "h", content: "x", founding_date: "1960-03-17", founding_priest: "Fr. Kelly", updated_at: "" },
@@ -116,7 +137,7 @@ describe("Past event page: related events", () => {
       )
       .respond("event_photos", "select", { data: [] });
     render(await PastEventPage(params("p1-related")));
-    const more = screen.getByRole("heading", { name: "More past events" }).parentElement!;
+    const more = screen.getByRole("heading", { name: "More Past Events" }).parentElement!;
     expect(within(more).getByRole("link")).toHaveAttribute("href", "/events/p2");
     expect(more.querySelector('img[src="/early.jpg"]')).not.toBeNull();
     expect(within(more).getByText("2 photos")).toBeInTheDocument();

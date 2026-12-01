@@ -9,13 +9,12 @@
 // Photos are embedded in the one query (event_photos → events FK) for each
 // past event's cover fallback and photo count.
 import type { Metadata } from "next";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { safeQuery } from "@/lib/supabase/safe-query";
 import type { ChurchEvent } from "@/types/database";
-import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { PlaceholderImage } from "@/components/placeholder-image";
+import { PageHero } from "@/components/page/page-hero";
+import { WelcomeClose } from "@/components/page/welcome-close";
 import { Reveal } from "@/components/reveal";
 import { PastEventCard, UpcomingEventCard } from "@/components/event-cards";
 import { eventCoverSrc, isPastEvent } from "@/lib/events";
@@ -55,31 +54,26 @@ export default async function EventsPage() {
 
   return (
     <main className="flex-1">
-      <section className="relative min-h-[60vh] overflow-hidden">
-        <PlaceholderImage slot="events/hero" label="Hero photo" className="absolute inset-0 h-full w-full" />
-        <div className="absolute inset-0 bg-[#212724]/45" />
-        <SiteHeader />
-        <div className="absolute left-1/2 top-[58%] w-[92%] max-w-[700px] -translate-x-1/2 -translate-y-1/2 text-center text-white">
-          <h1 className="text-3xl font-bold md:text-5xl">Parish Events</h1>
-          <p className="mx-auto mt-5 max-w-[560px] text-base md:text-lg">
-            Join us for what&rsquo;s coming up, and look back on the moments we&rsquo;ve shared.
-          </p>
-          <nav aria-label="Event sections" className="mt-8 inline-flex rounded-full bg-white/15 p-1 backdrop-blur-md">
-            <a href="#upcoming" className="rounded-full px-5 py-2 text-sm font-medium transition hover:bg-white hover:text-brand-600">
-              Upcoming <span className="tabular-nums opacity-75">{upcoming.length}</span>
-            </a>
-            <a href="#past" className="rounded-full px-5 py-2 text-sm font-medium transition hover:bg-white hover:text-brand-600">
-              Past <span className="tabular-nums opacity-75">{past.length}</span>
-            </a>
-          </nav>
-        </div>
-      </section>
+      <PageHero
+        title="Parish Events"
+        slot="events/hero"
+        subtitle="Join us for what’s coming up, and look back on the moments we’ve shared."
+      >
+        <nav aria-label="Event sections" className="mt-9 inline-flex rounded-full border border-sp-parchment/20 bg-black/20 p-1 backdrop-blur-md">
+          <a href="#upcoming" className="rounded-full px-5 py-2 text-sm font-medium text-sp-parchment transition hover:bg-sp-parchment hover:text-sp-green">
+            Upcoming <span className="tabular-nums opacity-70">{upcoming.length}</span>
+          </a>
+          <a href="#past" className="rounded-full px-5 py-2 text-sm font-medium text-sp-parchment transition hover:bg-sp-parchment hover:text-sp-green">
+            Past <span className="tabular-nums opacity-70">{past.length}</span>
+          </a>
+        </nav>
+      </PageHero>
 
       {/* Upcoming */}
-      <section id="upcoming" className="max-w-[1440px] mx-auto scroll-mt-24 px-6 py-20 md:px-[100px]">
+      <section id="upcoming" className="max-w-360 mx-auto scroll-mt-24 px-6 py-20 md:px-25">
         <Reveal className="max-w-2xl">
-          <h2 className="text-3xl font-semibold tracking-tight text-gray-900 md:text-5xl">Coming Up</h2>
-          <p className="mt-4 text-lg text-gray-500 md:text-xl">
+          <h2 className="font-display text-3xl font-semibold text-sp-green md:text-5xl">Coming Up</h2>
+          <p className="mt-4 text-lg text-sp-muted md:text-xl">
             Everyone is welcome. RSVP so we can prepare to receive you.
           </p>
         </Reveal>
@@ -95,17 +89,17 @@ export default async function EventsPage() {
             ))}
           </ul>
         ) : (
-          <p className="mt-12 rounded-3xl border border-dashed border-gray-300 p-8 text-lg text-gray-500 md:p-10">
+          <p className="mt-12 border-y border-sp-gold/40 py-8 text-lg text-sp-muted">
             Nothing on the calendar just yet. Check back soon, or follow us on social media for updates.
           </p>
         )}
       </section>
 
       {/* Past */}
-      <section id="past" className="max-w-[1440px] mx-auto scroll-mt-24 band px-6 py-20 md:px-[100px]">
+      <section id="past" className="max-w-360 mx-auto scroll-mt-24 band px-6 py-20 md:px-25">
         <Reveal className="max-w-2xl">
-          <h2 className="text-3xl font-semibold tracking-tight text-gray-900 md:text-5xl">Past Events</h2>
-          <p className="mt-4 text-lg text-gray-500 md:text-xl">
+          <h2 className="font-display text-3xl font-semibold text-sp-green md:text-5xl">Past Events</h2>
+          <p className="mt-4 text-lg text-sp-muted md:text-xl">
             Photos and highlights from the gatherings that shaped our parish year.
           </p>
         </Reveal>
@@ -116,8 +110,8 @@ export default async function EventsPage() {
               <div key={year}>
                 {pastByYear.size > 1 && (
                   <div className="mb-8 flex items-center gap-5">
-                    <h3 className="font-display text-4xl text-brand-600 tabular-nums">{year}</h3>
-                    <span className="h-px flex-1 bg-gray-200" />
+                    <h3 className="font-display text-4xl font-bold text-sp-gold-text tabular-nums">{year}</h3>
+                    <span className="h-px flex-1 bg-sp-gold/40" />
                   </div>
                 )}
                 <ul className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
@@ -142,37 +136,13 @@ export default async function EventsPage() {
             ))}
           </div>
         ) : (
-          <p className="mt-12 text-lg text-gray-500">
+          <p className="mt-12 text-lg text-sp-muted">
             Once an event has taken place, its photos and highlights will appear here.
           </p>
         )}
       </section>
 
-      <section className="max-w-[1440px] mx-auto px-6 py-16 md:px-[100px]">
-        <Reveal className="mx-auto max-w-4xl rounded-2xl bg-gray-50 p-10 text-center md:p-16">
-          <h2 className="text-3xl font-semibold tracking-tight text-gray-900 md:text-4xl">
-            You Are Always Welcome
-          </h2>
-          <div className="mx-auto mt-5 max-w-2xl space-y-4 text-lg text-gray-500 md:text-xl">
-            <p>
-              Whether you are visiting for the first time or looking for a spiritual home, we
-              invite you to join us in worship and fellowship.
-            </p>
-            <p>Come as you are, and be part of a community that cares, supports, and grows together in faith.</p>
-          </div>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <Link href="/about" className="rounded-3xl bg-brand-600 px-7 py-5 text-lg text-white transition-all duration-200 hover:bg-brand-700 hover:shadow-lg hover:shadow-brand-600/25 active:scale-[0.97]">
-              Learn More About Our Programs
-            </Link>
-            <Link href="/mass-schedule" className="rounded-3xl border border-brand-600 px-7 py-5 text-lg text-brand-600 transition-all duration-200 hover:bg-brand-50 active:scale-[0.97]">
-              View Mass Schedule
-            </Link>
-            <Link href="/organizations" className="rounded-3xl px-7 py-5 text-lg text-brand-600 transition-all duration-200 hover:bg-brand-50 active:scale-[0.97]">
-              Join a Group
-            </Link>
-          </div>
-        </Reveal>
-      </section>
+      <WelcomeClose primary={{ href: "/mass-schedule", label: "View Mass Schedule" }} secondary={{ href: "/organizations", label: "Join a group" }} />
 
       <SiteFooter />
     </main>

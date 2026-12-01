@@ -56,7 +56,7 @@ export function RsvpDialog({ eventId, eventTitle, dateLabel, onBrand }: Props) {
 				onClick={(e) => {
 					if (e.target === e.currentTarget) close();
 				}}
-				className="m-auto w-[calc(100%-32px)] max-w-md rounded-3xl bg-white p-0 text-gray-900 shadow-2xl shadow-black/20 backdrop:bg-[#0b1f14]/60 backdrop:backdrop-blur-[2px] open:animate-[rsvp-in_220ms_cubic-bezier(0.16,1,0.3,1)]"
+				className="m-auto w-[calc(100%-32px)] max-w-md rounded-3xl bg-white p-0 text-sp-ink shadow-2xl shadow-black/20 backdrop:bg-[#0b1f14]/60 backdrop:backdrop-blur-[2px] open:animate-[rsvp-in_220ms_cubic-bezier(0.16,1,0.3,1)]"
 			>
 				{openCount > 0 && (
 					<RsvpForm
@@ -99,7 +99,7 @@ function RsvpForm({
 					type="button"
 					onClick={onClose}
 					aria-label="Close"
-					className="-mr-2 -mt-1 flex size-9 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-50 hover:text-gray-900"
+					className="-mr-2 -mt-1 flex size-9 shrink-0 items-center justify-center rounded-full text-sp-muted transition hover:bg-sp-sage/40 hover:text-sp-ink"
 				>
 					<CloseIcon className="size-5" />
 				</button>
@@ -110,7 +110,7 @@ function RsvpForm({
 					<p className="font-display text-4xl text-brand-600">
 						See you there, {state.name}.
 					</p>
-					<p className="mt-3 text-gray-500">
+					<p className="mt-3 text-sp-muted">
 						{state.emailed
 							? "You’re on the list. We’ve emailed you the details."
 							: "You’re on the list. We couldn’t email you the details, but your place is saved."}
@@ -125,14 +125,14 @@ function RsvpForm({
 				</div>
 			) : (
 				<form action={formAction} className="mt-6 space-y-4">
-					<p className="text-gray-500">
+					<p className="text-sp-muted">
 						Let us know you&rsquo;re coming so we can prepare to welcome you.
 					</p>
 					<input type="hidden" name="event_id" value={eventId} />
 					<div>
 						<label
 							htmlFor={`rsvp-name-${eventId}`}
-							className="mb-1.5 block text-sm font-medium text-gray-700"
+							className="mb-1.5 block text-sm font-medium text-sp-ink"
 						>
 							Your name
 						</label>
@@ -141,13 +141,13 @@ function RsvpForm({
 							name="full_name"
 							required
 							autoComplete="name"
-							className="w-full rounded-xl border border-gray-300 px-4 py-3 text-base outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-50"
+							className="w-full rounded-xl border border-sp-gold/40 px-4 py-3 text-base outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-50"
 						/>
 					</div>
 					<div>
 						<label
 							htmlFor={`rsvp-email-${eventId}`}
-							className="mb-1.5 block text-sm font-medium text-gray-700"
+							className="mb-1.5 block text-sm font-medium text-sp-ink"
 						>
 							Email
 						</label>
@@ -157,7 +157,7 @@ function RsvpForm({
 							type="email"
 							required
 							autoComplete="email"
-							className="w-full rounded-xl border border-gray-300 px-4 py-3 text-base outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-50"
+							className="w-full rounded-xl border border-sp-gold/40 px-4 py-3 text-base outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-50"
 						/>
 					</div>
 					{state.status === "error" && (

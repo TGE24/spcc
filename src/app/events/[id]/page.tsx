@@ -79,42 +79,43 @@ export default async function PastEventPage({ params }: { params: Promise<{ id: 
 
   return (
     <main className="flex-1">
-      <section className="relative flex min-h-[70vh] items-end overflow-hidden bg-brand-600">
+      <section className="relative flex min-h-[70vh] items-end overflow-hidden bg-sp-green">
         {cover ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={cover} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <img src={cover} alt="" className="absolute inset-0 h-full w-full animate-[about-settle_14s_cubic-bezier(0.16,1,0.3,1)_both] object-cover" />
         ) : (
-          <div className="absolute inset-0 bg-[radial-gradient(90%_70%_at_100%_0%,var(--color-brand-700)_0%,transparent_65%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_0%,rgb(215_186_120/0.16),transparent_70%),radial-gradient(60%_50%_at_100%_100%,rgb(47_90_52/0.6),transparent_70%)]" />
         )}
         <div className="absolute inset-0 bg-linear-to-t from-[#0b1f14]/85 via-[#0b1f14]/35 to-[#0b1f14]/20" />
         <SiteHeader />
-        <div className="relative mx-auto w-full max-w-[1440px] px-6 pb-14 pt-40 text-white md:px-[100px] md:pb-20">
-          <h1 className="max-w-4xl text-4xl font-bold tracking-tight text-balance md:text-6xl">{event.title}</h1>
-          <p className="mt-5 text-base text-white/85 md:text-lg">
+        <div className="relative mx-auto w-full max-w-360 animate-[hero-in_1100ms_cubic-bezier(0.22,1,0.36,1)_both] px-6 pb-14 pt-40 text-sp-parchment md:px-25 md:pb-20">
+          <h1 className="max-w-4xl font-display text-4xl leading-[1.12] font-bold text-balance drop-shadow-[0_2px_24px_rgba(0,0,0,0.35)] md:text-6xl">{event.title}</h1>
+          <span aria-hidden className="mt-6 block h-0.5 w-14 bg-sp-gold-light" />
+          <p className="mt-5 text-base text-sp-parchment/85 md:text-lg">
             {formatEventDateLong(event)}
             {event.location ? ` · ${event.location}` : ""}
           </p>
         </div>
       </section>
 
-      <section className="max-w-[1440px] mx-auto px-6 py-16 md:px-[100px] md:py-20">
+      <section className="max-w-360 mx-auto px-6 py-16 md:px-25 md:py-20">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-20">
           <Reveal>
             <article className="max-w-[68ch]">
               {event.description && (
-                <p className="text-xl leading-relaxed text-gray-900 md:text-2xl md:leading-relaxed">
+                <p className="text-xl leading-relaxed font-medium text-sp-green md:text-2xl md:leading-relaxed">
                   {event.description}
                 </p>
               )}
               {recapParagraphs.length > 0 && (
-                <div className={`space-y-5 text-lg leading-relaxed text-gray-500 ${event.description ? "mt-8" : ""}`}>
+                <div className={`space-y-5 text-lg leading-relaxed text-sp-muted ${event.description ? "mt-8" : ""}`}>
                   {recapParagraphs.map((paragraph, i) => (
                     <p key={i}>{paragraph}</p>
                   ))}
                 </div>
               )}
               {!event.description && recapParagraphs.length === 0 && (
-                <p className="text-lg text-gray-500">
+                <p className="text-lg text-sp-muted">
                   {gallery.length > 0
                     ? "A few moments from the day are below."
                     : "Thank you to everyone who joined us."}
@@ -122,7 +123,7 @@ export default async function PastEventPage({ params }: { params: Promise<{ id: 
               )}
               <Link
                 href="/events#past"
-                className="mt-10 inline-flex items-center gap-2 text-base font-medium text-brand-600 underline-offset-4 hover:text-brand-700 hover:underline"
+                className="mt-10 inline-flex items-center gap-2 text-base font-medium text-sp-green underline decoration-sp-gold/60 underline-offset-4 hover:decoration-sp-green"
               >
                 <ArrowRightIcon className="size-5 rotate-180" />
                 All past events
@@ -131,7 +132,7 @@ export default async function PastEventPage({ params }: { params: Promise<{ id: 
           </Reveal>
 
           <Reveal delay={120}>
-            <dl className="divide-y divide-gray-200 rounded-3xl border border-gray-200 px-6 lg:sticky lg:top-28">
+            <dl className="divide-y divide-sp-gold/30 border-y border-sp-gold/40 lg:sticky lg:top-28">
               <Fact label="Date" value={formatEventDateLong(event)} />
               {event.event_time && <Fact label="Time" value={event.event_time} />}
               {event.location && <Fact label="Venue" value={event.location} />}
@@ -139,7 +140,7 @@ export default async function PastEventPage({ params }: { params: Promise<{ id: 
                 <Fact
                   label="Photos"
                   value={
-                    <a href="#photos" className="text-brand-600 underline-offset-4 hover:underline">
+                    <a href="#photos" className="text-sp-green underline decoration-sp-gold/60 underline-offset-4 hover:decoration-sp-green">
                       {gallery.length} photo{gallery.length === 1 ? "" : "s"}
                     </a>
                   }
@@ -151,8 +152,8 @@ export default async function PastEventPage({ params }: { params: Promise<{ id: 
       </section>
 
       {gallery.length > 0 && (
-        <section id="photos" className="max-w-[1440px] mx-auto scroll-mt-24 px-6 pb-20 md:px-[100px]">
-          <h2 className="text-3xl font-semibold tracking-tight text-gray-900 md:text-4xl">Photos</h2>
+        <section id="photos" className="max-w-360 mx-auto scroll-mt-24 px-6 pb-20 md:px-25">
+          <h2 className="font-display text-3xl font-semibold text-sp-green md:text-4xl">Photos</h2>
           {/* First photo leads at double size; the rest fill a dense grid.
               Each opens full size in a new tab. */}
           <ul className="mt-8 grid auto-rows-[160px] grid-cols-2 gap-3 grid-flow-dense md:auto-rows-[220px] md:grid-cols-4 md:gap-4">
@@ -162,7 +163,7 @@ export default async function PastEventPage({ params }: { params: Promise<{ id: 
                   href={photo.image_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group block h-full overflow-hidden rounded-2xl bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                  className="group block h-full overflow-hidden rounded-2xl bg-(--sp-tint) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sp-gold"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -179,8 +180,8 @@ export default async function PastEventPage({ params }: { params: Promise<{ id: 
       )}
 
       {others && others.length > 0 && (
-        <section className="max-w-[1440px] mx-auto band px-6 py-20 md:px-[100px]">
-          <h2 className="text-3xl font-semibold tracking-tight text-gray-900 md:text-4xl">More past events</h2>
+        <section className="max-w-360 mx-auto band px-6 py-20 md:px-25">
+          <h2 className="font-display text-3xl font-semibold text-sp-green md:text-4xl">More Past Events</h2>
           <ul className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {others.map((other) => (
               <li key={other.id}>
@@ -208,8 +209,8 @@ export default async function PastEventPage({ params }: { params: Promise<{ id: 
 function Fact({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="py-4">
-      <dt className="text-sm text-gray-500">{label}</dt>
-      <dd className="mt-0.5 text-base font-medium text-gray-900">{value}</dd>
+      <dt className="text-sm text-sp-muted">{label}</dt>
+      <dd className="mt-1 font-display text-lg text-sp-green">{value}</dd>
     </div>
   );
 }

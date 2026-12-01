@@ -55,10 +55,10 @@ export function HarvestFeature({ photos }: { photos: HarvestPhoto[] | null }) {
 						<span aria-hidden className="h-px w-8 bg-sp-gold" />
 						Harvest &amp; Thanksgiving
 					</p>
-					<h2 className="mt-4 text-3xl font-semibold tracking-tight text-gray-900 md:text-4xl">
+					<h2 className="mt-4 text-3xl font-semibold tracking-tight text-sp-ink md:text-4xl">
 						Annual Harvest Celebration
 					</h2>
-					<p className="mt-5 text-lg leading-relaxed text-gray-500">
+					<p className="mt-5 text-lg leading-relaxed text-sp-muted">
 						Each year our parish family gathers to thank God for the blessings
 						of the year — and to give back toward the growth and upkeep of our
 						church.
@@ -74,8 +74,8 @@ export function HarvestFeature({ photos }: { photos: HarvestPhoto[] | null }) {
 									{i + 1}
 								</span>
 								<div>
-									<p className="font-semibold text-gray-900">{step.title}</p>
-									<p className="mt-1 text-gray-500">{step.body}</p>
+									<p className="font-semibold text-sp-ink">{step.title}</p>
+									<p className="mt-1 text-sp-muted">{step.body}</p>
 								</div>
 							</li>
 						))}

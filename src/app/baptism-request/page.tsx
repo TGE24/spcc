@@ -7,9 +7,9 @@
 // (register number, fees, the priest's signature) stay with the office.
 import type { Metadata } from "next";
 import { siteConfig } from "@/lib/site-config";
-import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { PlaceholderImage } from "@/components/placeholder-image";
+import { PageHero } from "@/components/page/page-hero";
+import { FormNotice, FormPanel, inputClass, labelClass, submitClass } from "@/components/page/form";
 import { submitBaptismInquiry } from "./actions";
 import { ParentFields } from "./parent-fields";
 import { SubmitButton } from "@/components/submit-button";
@@ -23,17 +23,14 @@ export const metadata: Metadata = {
   alternates: { canonical: "/baptism-request" },
 };
 
-const inputClass =
-  "w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm transition-colors duration-200 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20";
-const labelClass = "mb-1 block text-sm font-medium text-gray-700";
-const optional = <span className="font-normal text-gray-500"> (optional)</span>;
+const optional = <span className="font-normal text-sp-muted"> (optional)</span>;
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <fieldset className="border-t border-gray-200 pt-8 first:border-t-0 first:pt-0">
-      <legend className="float-left mb-4 w-full font-display text-lg text-sp-green">{title}</legend>
-      <div className="clear-both space-y-5">
-        {hint && <p className="text-sm text-gray-500">{hint}</p>}
+    <fieldset className="border-t border-sp-gold/30 pt-8 first-of-type:border-t-0 first-of-type:pt-0">
+      <legend className="float-left mb-5 w-full font-display text-xl font-semibold text-sp-green">{title}</legend>
+      <div className="clear-both space-y-6">
+        {hint && <p className="text-sm text-sp-muted">{hint}</p>}
         {children}
       </div>
     </fieldset>
@@ -50,25 +47,23 @@ export default async function BaptismRequestPage({
 
   return (
     <main className="flex-1">
-      <section className="relative min-h-[60vh] overflow-hidden">
-        <PlaceholderImage slot="baptism-request/hero" label="Hero photo" className="absolute inset-0 h-full w-full" />
-        <div className="absolute inset-0 bg-[#1b1919]/45" />
-        <SiteHeader />
-        <div className="absolute left-1/2 top-[62%] w-[92%] max-w-[700px] -translate-x-1/2 -translate-y-1/2 text-center text-white">
-          <h1 className="text-3xl font-bold md:text-5xl">Request Your Child&rsquo;s Baptism</h1>
-        </div>
-      </section>
+      <PageHero
+        title="Request Your Child’s Baptism"
+        slot="baptism-request/hero"
+        subtitle="We rejoice with you. Send your child’s baptismal particulars and the parish office will confirm the baptism and the practice for parents and godparents."
+        scrollTo="particulars"
+      />
 
-      <section className="max-w-[1440px] mx-auto px-6 py-16 md:px-[100px]">
-        <Reveal className="mx-auto max-w-2xl">
-          <p className="mb-10 text-sm leading-relaxed text-gray-500">
-            Fill in your child&rsquo;s baptismal particulars below. The parish office will confirm the date of
-            the baptism and the practice for parents and godparents, and email them to you. Please send this
-            form at least three days before the baptism date you&rsquo;d like.
+      <section id="particulars" className="max-w-360 mx-auto scroll-mt-24 px-6 py-20 md:px-25 md:py-28">
+        <Reveal className="mx-auto max-w-3xl">
+          <p className="mb-10 text-center text-lg leading-relaxed text-pretty text-sp-muted">
+            The same details as the paper form at the parish office. The dates are emailed to you once
+            they&rsquo;re confirmed, so please send this at least three days before the baptism date you&rsquo;d like.
           </p>
 
+          <FormPanel>
           {success && (
-            <p role="status" className="mb-8 rounded-xl bg-brand-50 px-5 py-4 text-sm font-medium text-brand-700">
+            <FormNotice tone="success">
               Thank you. Your baptism request has been sent to the parish office. We&rsquo;ll email you the
               baptism and practice dates once they&rsquo;re confirmed.
               {email === "failed" && (
@@ -78,13 +73,9 @@ export default async function BaptismRequestPage({
                   email address.
                 </span>
               )}
-            </p>
+            </FormNotice>
           )}
-          {error && (
-            <p role="alert" className="mb-8 rounded-xl bg-red-50 px-5 py-4 text-sm font-medium text-red-700">
-              {error}
-            </p>
-          )}
+          {error && <FormNotice tone="error">{error}</FormNotice>}
 
           <form action={submitBaptismInquiry} className="space-y-10">
             <Section title="The child">
@@ -107,7 +98,7 @@ export default async function BaptismRequestPage({
                     aria-describedby="baptismal-hint"
                     className={inputClass}
                   />
-                  <p id="baptismal-hint" className="mt-1 text-xs text-gray-500">
+                  <p id="baptismal-hint" className="mt-1.5 text-xs text-sp-muted">
                     The Christian name the child will be baptised with.
                   </p>
                 </div>
@@ -223,7 +214,7 @@ export default async function BaptismRequestPage({
                   aria-describedby="preferred-hint"
                   className={inputClass}
                 />
-                <p id="preferred-hint" className="mt-1 text-xs text-gray-500">
+                <p id="preferred-hint" className="mt-1.5 text-xs text-sp-muted">
                   The parish office will confirm the final date and time.
                 </p>
               </div>
@@ -235,13 +226,11 @@ export default async function BaptismRequestPage({
               </div>
             </Section>
 
-            <SubmitButton
-              pendingText="Sending..."
-              className="w-full rounded-3xl bg-brand-600 px-7 py-4 text-base font-medium text-white hover:bg-brand-700 hover:shadow-lg hover:shadow-brand-600/25"
-            >
+            <SubmitButton pendingText="Sending…" className={submitClass}>
               Send Baptism Request
             </SubmitButton>
           </form>
+          </FormPanel>
         </Reveal>
       </section>
 

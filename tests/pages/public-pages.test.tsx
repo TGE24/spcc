@@ -80,23 +80,73 @@ describe("Home page", () => {
 });
 
 describe("About page", () => {
-  it("shows the parish history and groups", async () => {
-    supabase()
-      .respond("parish_history", "select", {
-        data: { content: "Founded by missionaries.\nGrew quickly.", founding_date: "1960-03-17", founding_priest: "Fr. Kelly" },
-      })
-      .respond("organizations", "select", { data: [organization({ name: "Choir" })] });
+  const history = { content: "Founded by missionaries.\nGrew quickly.", founding_date: "1960-03-17", founding_priest: "Fr. Kelly" };
+
+  it("tells the story: history lead, founding facts and the founding year in the hero", async () => {
+    supabase().respond("parish_history", "select", { data: history });
     render(await AboutPage());
     expect(screen.getByRole("heading", { level: 1, name: "About Our Parish" })).toBeInTheDocument();
+    expect(screen.getByText("Serving Basorun since 1960")).toBeInTheDocument();
     expect(screen.getByText("Founded by missionaries.")).toBeInTheDocument();
     expect(screen.getByText("Grew quickly.")).toBeInTheDocument();
-    expect(screen.getByText(/by Fr\. Kelly/)).toBeInTheDocument();
-    expect(screen.getAllByText("Choir").length).toBeGreaterThan(0);
+    expect(screen.getByText("Thursday, 17 March 1960")).toBeInTheDocument();
+    expect(screen.getByText("Fr. Kelly")).toBeInTheDocument();
   });
 
-  it("renders without any history saved", async () => {
+  it("lays the milestones on the timeline in order, ending with today", async () => {
+    supabase()
+      .respond("parish_history", "select", { data: history })
+      .respond("parish_milestones", "select", {
+        data: [
+          { id: "m1", year: 1962, title: "First Mass", body: "In a rented hall.", image_url: "/m1.jpg", created_at: "" },
+          { id: "m2", year: 1988, title: "Church dedicated", body: null, image_url: null, created_at: "" },
+        ],
+      });
     render(await AboutPage());
-    expect(screen.getByRole("heading", { level: 1, name: "About Our Parish" })).toBeInTheDocument();
+    const timeline = screen.getByRole("heading", { name: "Through the Years" }).closest("section")!;
+    expect(within(timeline).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual([
+      "First Mass",
+      "Church dedicated",
+      "Our story continues",
+    ]);
+    expect(within(timeline).getByText("1962")).toBeInTheDocument();
+    expect(within(timeline).getByRole("img", { name: "First Mass, 1962" })).toHaveAttribute("src", "/m1.jpg");
+    const query = supabase().callsTo("parish_milestones")[0];
+    expect(query.filters).toContainEqual(["order", ["year", { ascending: true }]]);
+  });
+
+  it("starts the timeline at the founding when no milestones exist yet", async () => {
+    supabase().respond("parish_history", "select", { data: history });
+    render(await AboutPage());
+    const timeline = screen.getByRole("heading", { name: "Through the Years" }).closest("section")!;
+    expect(within(timeline).getByText("The parish is founded")).toBeInTheDocument();
+    expect(within(timeline).getByText("Under Fr. Kelly.")).toBeInTheDocument();
+  });
+
+  it("leaves the timeline out when there's nothing dated to show", async () => {
+    render(await AboutPage());
+    expect(screen.queryByRole("heading", { name: "Through the Years" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Serving Basorun since/)).not.toBeInTheDocument();
+  });
+
+  it("falls back to general history text and never shows placeholder photo boxes", async () => {
+    render(await AboutPage());
+    expect(screen.getByText(/Our parish was founded with a deep desire/)).toBeInTheDocument();
+    expect(screen.queryByText(/Add public\/images/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "From the Archive" })).not.toBeInTheDocument();
+  });
+
+  it("keeps parish life, the groups register and the welcome", async () => {
+    supabase().respond("organizations", "select", { data: [organization({ name: "Choir" })] });
+    render(await AboutPage());
+    expect(screen.getByRole("heading", { name: "More than a place of worship. A family." })).toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(
+      expect.arrayContaining(["Grow in faith", "Serve others"]),
+    );
+    expect(screen.getByRole("link", { name: /Choir/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "You Are Always Welcome" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Join us for Mass/ })).toHaveAttribute("href", "/mass-schedule");
+    expect(screen.getByRole("link", { name: "Read our story" })).toHaveAttribute("href", "#story");
   });
 });
 
@@ -199,7 +249,7 @@ describe("Past event page", () => {
 });
 
 describe("Mass schedule page", () => {
-  it("shows readable times grouped by kind of day", async () => {
+  it("sets out readable times as a timetable", async () => {
     supabase().respond("mass_schedule", "select", {
       data: [
         { id: "1", day_type: "weekday", time: "06:30:00", label: "Morning Mass", special_date: null, special_name: null },
@@ -209,20 +259,23 @@ describe("Mass schedule page", () => {
       ],
     });
     render(await MassSchedulePage());
-    expect(screen.getByRole("heading", { level: 1, name: "Mass Schedule for this week" })).toBeInTheDocument();
-    expect(screen.getByText("6:30 am / Venue: Church Auditorium")).toBeInTheDocument();
-    expect(screen.getByText("6:30 am (Morning Mass)")).toBeInTheDocument();
-    // A label replaces the ordinal rather than repeating it.
-    expect(screen.getByText("First Mass: 7:00 am")).toBeInTheDocument();
-    expect(screen.getByText("Second Mass: 9:00 am")).toBeInTheDocument();
-    expect(screen.getByText("Friday, 25 December 2026 — Christmas (12:00 am)")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Mass Schedule" })).toBeInTheDocument();
+    const row = (time: string) => screen.getByText(time).closest("li")!;
+    expect(within(row("7:00 am")).getByText("First Mass")).toBeInTheDocument();
+    // An unnamed Sunday Mass is named by its order.
+    expect(within(row("9:00 am")).getByText("Second Mass")).toBeInTheDocument();
+    expect(within(row("6:30 am")).getByText("Morning Mass")).toBeInTheDocument();
+    const special = row("12:00 am");
+    expect(within(special).getByText("Christmas")).toBeInTheDocument();
+    expect(within(special).getByText("Friday, 25 December 2026")).toBeInTheDocument();
     expect(screen.queryByText(/\d:\d\d:\d\d/)).not.toBeInTheDocument();
   });
 
-  it("renders with nothing scheduled", async () => {
+  it("tells visitors, not staff, when times aren't posted yet", async () => {
     render(await MassSchedulePage());
     expect(screen.getByRole("heading", { level: 2, name: "Weekday Mass" })).toBeInTheDocument();
-    expect(screen.getAllByText("Not set up yet — add times in the admin dashboard.")).toHaveLength(2);
+    expect(screen.getAllByText(/Times will be posted here soon/)).toHaveLength(2);
+    expect(screen.queryByText(/admin/)).not.toBeInTheDocument();
   });
 });
 
@@ -369,5 +422,27 @@ describe("Form pages", () => {
 
     render(await BaptismRequestPage(search({ error: "Please enter the child's family name." })));
     expect(screen.getByRole("alert")).toHaveTextContent("Please enter the child's family name.");
+  });
+});
+
+describe("Inner pages share the home page's look", () => {
+  const pages: [string, () => Promise<React.ReactElement>][] = [
+    ["Parish Events", () => EventsPage()],
+    ["Mass Schedule", () => MassSchedulePage()],
+    ["Homilies", () => HomiliesPage(search({}))],
+    ["Parish Groups & Societies", () => OrganizationsPage()],
+    ["Parish Projects", () => ProjectsPage()],
+    ["Annual Harvest & Thanksgiving", () => HarvestPage(search({}))],
+    ["Book a Mass Intention", () => MassBookingPage(search({}))],
+    ["Request Your Child’s Baptism", () => BaptismRequestPage(search({}))],
+    ["About Our Parish", () => AboutPage()],
+  ];
+
+  it.each(pages)("%s: Cinzel title, no placeholder photo boxes", async (title, page) => {
+    const { container } = render(await page());
+    const h1 = screen.getByRole("heading", { level: 1, name: title });
+    expect(h1.className).toContain("font-display");
+    expect(screen.queryByText(/Add public\/images/)).not.toBeInTheDocument();
+    expect(container.innerHTML).not.toMatch(/text-gray-|bg-gray-|border-gray-/);
   });
 });
