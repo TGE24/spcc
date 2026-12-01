@@ -1,6 +1,6 @@
 // Home page "Message from the Parish Priest" (content from
 // /admin/priest-message). Laid out as a pastoral letter: a St. Patrick
-// Green panel carrying the parish emblem and the heading in Cinzel, beside
+// Green panel carrying the heading in Cinzel over a faint emblem watermark, beside
 // a white "paper" panel with the letter itself — an opening quote mark,
 // the first paragraph set larger as the lead, the rest as quiet body copy,
 // and a gold-rule sign-off. Stacks to one column below md.
@@ -25,8 +25,7 @@ export function PriestMessageCard({
 				<LogoMark className="pointer-events-none absolute -right-16 -bottom-16 size-64 opacity-[0.07] md:size-80" />
 
 				<div className="relative">
-					<LogoMark className="size-16 rounded-full ring-2 ring-sp-gold/60 ring-offset-4 ring-offset-sp-green md:size-20" />
-					<p className="mt-8 text-[0.6875rem] font-semibold uppercase tracking-[0.28em] text-sp-gold-light md:text-xs">
+					<p className="text-[0.6875rem] font-semibold uppercase tracking-[0.28em] text-sp-gold-light md:text-xs">
 						Pastoral Message
 					</p>
 					<h2 className="mt-4 font-display text-3xl leading-tight font-bold text-balance md:text-4xl">
