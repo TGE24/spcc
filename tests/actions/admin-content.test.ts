@@ -194,8 +194,9 @@ describe("organizations", () => {
       meeting_schedule: "Sundays",
       leadership_contacts: null,
       how_to_join: null,
+      image_url: null,
     });
-    expect(revalidated()).toEqual(["/admin/organizations", "/organizations", "/about"]);
+    expect(revalidated()).toEqual(["/admin/organizations", "/organizations", "/about", "/"]);
   });
 
   it("deletes a group", async () => {

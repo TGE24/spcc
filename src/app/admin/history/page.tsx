@@ -22,9 +22,9 @@ import {
 export default async function AdminHistoryPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ error?: string; added?: string }>;
-} = {}) {
-  const { error, added } = (await searchParams) ?? {};
+  searchParams: Promise<{ error?: string; added?: string }>;
+}) {
+  const { error, added } = await searchParams;
   const supabase = await createClient();
   const [{ data: history }, { data: milestones }] = await Promise.all([
     supabase.from("parish_history").select("*").limit(1).maybeSingle<ParishHistory>(),

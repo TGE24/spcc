@@ -49,6 +49,8 @@ export interface Organization {
   meeting_schedule: string | null;
   leadership_contacts: string | null;
   how_to_join: string | null;
+  /** Group photo (0014), an uploaded Storage URL. */
+  image_url: string | null;
   created_at: string;
 }
 

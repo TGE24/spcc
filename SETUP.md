@@ -80,6 +80,8 @@ click Run, then move to the next):
     History in the admin)
 13. `supabase/migrations/0013_hero_videos.sql` — lets hero slides be videos,
     and raises the `site-images` bucket to 50 MB with MP4/WebM allowed
+14. `supabase/migrations/0014_organization_photos.sql` — adds a photo to each
+    parish group, shown on its card on the About page
 
 (If you'd rather use the Supabase CLI instead of pasting into the SQL editor,
 that works too — `npx supabase link --project-ref <your-project-ref>` then

@@ -326,13 +326,13 @@ describe("Homilies page", () => {
 });
 
 describe("Organizations page", () => {
-  it("shows each group's details with an anchor for deep links", async () => {
-    supabase().respond("organizations", "select", { data: [organization({ id: "o1" })] });
+  it("shows each group as a card with its name on it, keeping the deep-link anchor", async () => {
+    supabase().respond("organizations", "select", { data: [organization({ id: "o1", image_url: "/cwo.jpg" })] });
     render(await OrganizationsPage());
-    expect(screen.getByRole("heading", { name: "Catholic Women Organization" })).toBeInTheDocument();
+    const card = screen.getByRole("button", { name: /Catholic Women Organization/ });
+    expect(within(card).getByRole("img", { name: "Catholic Women Organization" })).toHaveAttribute("src", "/cwo.jpg");
+    expect(within(card).getByText("First Sunday after 9am Mass")).toBeInTheDocument();
     expect(document.getElementById("org-o1")).not.toBeNull();
-    expect(screen.getByText("First Sunday after 9am Mass")).toBeInTheDocument();
-    expect(screen.getByText("Come to a meeting.")).toBeInTheDocument();
   });
 
   it("names the known groups before any are added", async () => {

@@ -19,7 +19,7 @@ import type { Organization, ParishHistory, ParishMilestone } from "@/types/datab
 import { SiteFooter } from "@/components/site-footer";
 import { Reveal } from "@/components/reveal";
 import { HistoryTimeline, type TimelineItem } from "@/components/about/history-timeline";
-import { CommunityGroups } from "@/components/community-groups";
+import { CommunityCards } from "@/components/about/community-cards";
 import { PageHero } from "@/components/page/page-hero";
 import { Ornament } from "@/components/page/ornament";
 import { WelcomeClose } from "@/components/page/welcome-close";
@@ -60,7 +60,7 @@ export default async function AboutPage() {
 				.order("created_at", { ascending: true })
 				.returns<ParishMilestone[]>(),
 		),
-		safeQuery(supabase.from("organizations").select("id, name, meeting_schedule").order("name").returns<Organization[]>()),
+		safeQuery(supabase.from("organizations").select("id, name, meeting_schedule, image_url").order("name").returns<Organization[]>()),
 	]);
 
 	const historyParagraphs = history?.content?.trim()
@@ -238,8 +238,8 @@ export default async function AboutPage() {
 				</div>
 			</section>
 
-			{/* 6 · Groups (shared with the home page) */}
-			<CommunityGroups groups={organizations} />
+			{/* 6 · Groups as picture cards */}
+			<CommunityCards groups={organizations} />
 
 			{/* 7 · Welcome */}
 			<WelcomeClose />

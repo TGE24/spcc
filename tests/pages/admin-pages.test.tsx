@@ -65,13 +65,13 @@ describe("Simple content lists", () => {
     ["Projects", ProjectsPage, "projects", { id: "p", title: "New roof", description: null, budget_details: null, progress_update: null, created_at: "" }, "New roof", "No projects yet."],
   ] as const)("%s: lists rows and shows an empty state", async (title, Page, table, row, text, empty) => {
     supabase().respond(table, "select", { data: [row] });
-    const withRows = render(await (Page as () => Promise<ReactElement>)());
+    const withRows = render(await (Page as (p: object) => Promise<ReactElement>)({ searchParams: Promise.resolve({}) }));
     expect(heading(title)).toBeInTheDocument();
     expect(screen.getAllByText(text).length).toBeGreaterThan(0);
     withRows.unmount();
 
     supabase().respond(table, "select", { data: [] });
-    render(await (Page as () => Promise<ReactElement>)());
+    render(await (Page as (p: object) => Promise<ReactElement>)({ searchParams: Promise.resolve({}) }));
     expect(screen.getByText(empty)).toBeInTheDocument();
   });
 });
@@ -326,7 +326,7 @@ describe("Homepage admin", () => {
 
   it("parish history: edits the saved history", async () => {
     supabase().respond("parish_history", "select", { data: { id: "h", content: "Founded 1960.", founding_date: null, founding_priest: null, updated_at: "" } });
-    render(await HistoryPage());
+    render(await HistoryPage({ searchParams: Promise.resolve({}) }));
     expect(heading("Parish History")).toBeInTheDocument();
     expect(screen.getByDisplayValue("Founded 1960.")).toBeInTheDocument();
   });

@@ -128,6 +128,7 @@ export function organization(overrides: Partial<Organization> = {}): Organizatio
     meeting_schedule: "First Sunday after 9am Mass",
     leadership_contacts: "Mrs. Obi",
     how_to_join: "Come to a meeting.",
+    image_url: null,
     created_at: "2026-01-01T00:00:00Z",
     ...overrides,
   };

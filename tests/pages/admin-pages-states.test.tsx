@@ -81,7 +81,7 @@ describe("Single-row editors before anything is saved", () => {
   });
 
   it("parish history starts blank with no id", async () => {
-    render(await HistoryPage());
+    render(await HistoryPage({ searchParams: Promise.resolve({}) }));
     expect(document.querySelector('input[name="id"]')).toHaveValue("");
   });
 
@@ -110,7 +110,7 @@ describe("Single-row editors before anything is saved", () => {
     supabase().respond("parish_history", "select", {
       data: { id: "h", content: "x", founding_date: "1960-03-17", founding_priest: "Fr. Kelly", updated_at: "" },
     });
-    render(await HistoryPage());
+    render(await HistoryPage({ searchParams: Promise.resolve({}) }));
     expect(screen.getByDisplayValue("1960-03-17")).toBeInTheDocument();
     expect(screen.getByDisplayValue("Fr. Kelly")).toBeInTheDocument();
   });
