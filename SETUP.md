@@ -78,6 +78,8 @@ click Run, then move to the next):
 12. `supabase/migrations/0012_parish_milestones.sql` — adds the dated
     milestones shown on the About page timeline (managed from Parish
     History in the admin)
+13. `supabase/migrations/0013_hero_videos.sql` — lets hero slides be videos,
+    and raises the `site-images` bucket to 50 MB with MP4/WebM allowed
 
 (If you'd rather use the Supabase CLI instead of pasting into the SQL editor,
 that works too — `npx supabase link --project-ref <your-project-ref>` then

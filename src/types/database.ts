@@ -189,7 +189,11 @@ export interface PriestMessage {
 
 export interface HeroSlide {
   id: string;
+  /** The slide's media: an image, or the MP4 when media_type is "video". */
   image_url: string;
+  media_type: "image" | "video";
+  /** WebP still for a video slide (first frame). */
+  poster_url: string | null;
   heading: string | null;
   subheading: string | null;
   sort_order: number;

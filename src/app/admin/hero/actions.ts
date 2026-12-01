@@ -67,7 +67,54 @@ export async function deleteHeroSlide(id: string) {
   // bucket from accumulating files nothing points to anymore.
   if (slide) {
     await deleteImageByUrl(slide.image_url);
+    if (slide.poster_url) await deleteImageByUrl(slide.poster_url);
   }
+}
+
+// Video slides (0013). The browser has already converted the video and
+// uploaded it and its poster to Storage (src/lib/hero-video.ts), so only
+// their URLs arrive here. They must point into our own bucket's hero
+// folder: the hero can't be pointed at someone else's file.
+function isOurHeroFile(url: string, ext: string) {
+  const base = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/site-images/hero/`;
+  return url.startsWith(base) && !url.slice(base.length).includes("/") && url.endsWith(ext);
+}
+
+export async function addHeroVideoSlide(formData: FormData) {
+  const videoUrl = String(formData.get("video_url") ?? "");
+  const posterUrl = String(formData.get("poster_url") ?? "");
+  if (!isOurHeroFile(videoUrl, ".mp4") || !isOurHeroFile(posterUrl, ".webp")) {
+    redirect(`/admin/hero?error=${encodeURIComponent("That video upload didn't complete. Please try again.")}`);
+  }
+
+  const heading = String(formData.get("heading") ?? "").trim() || null;
+  const subheading = String(formData.get("subheading") ?? "").trim() || null;
+
+  const supabase = await createClient();
+  const { data: top } = await supabase
+    .from("hero_slides")
+    .select("sort_order")
+    .order("sort_order", { ascending: false })
+    .limit(1)
+    .maybeSingle<{ sort_order: number }>();
+
+  const { error } = await supabase.from("hero_slides").insert({
+    image_url: videoUrl,
+    poster_url: posterUrl,
+    media_type: "video",
+    heading,
+    subheading,
+    sort_order: (top?.sort_order ?? -1) + 1,
+  });
+
+  revalidatePath("/admin/hero");
+  revalidatePath("/");
+
+  if (error) {
+    await Promise.all([deleteImageByUrl(videoUrl), deleteImageByUrl(posterUrl)]);
+    redirect(`/admin/hero?error=${encodeURIComponent("Upload succeeded, but saving the slide failed: " + error.message)}`);
+  }
+  redirect("/admin/hero?saved=1");
 }
 
 export async function moveHeroSlide(id: string, direction: "up" | "down") {

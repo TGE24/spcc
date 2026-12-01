@@ -10,6 +10,7 @@ import { useState } from "react";
 import type {
   ButtonHTMLAttributes,
   ChangeEvent,
+  ComponentProps,
   InputHTMLAttributes,
   LabelHTMLAttributes,
   ReactNode,
@@ -163,7 +164,7 @@ export function AdminFileInput({
   className,
   onChange,
   ...rest
-}: InputHTMLAttributes<HTMLInputElement>) {
+}: ComponentProps<"input">) {
   const [status, setStatus] = useState<"idle" | "working" | "done">("idle");
 
   async function handleChange(event: ChangeEvent<HTMLInputElement>) {

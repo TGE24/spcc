@@ -3,7 +3,7 @@
 // slide looks exactly like the old static hero (no controls at all); two or
 // more become an auto-advancing slideshow with dots + arrows, pausing on
 // hover so a reader isn't fighting the timer while looking at a caption.
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { HeroContent, HeroScrim } from "@/components/hero-content";
 import type { HeroSlide } from "@/types/database";
@@ -40,6 +40,23 @@ export function HeroSlider({
 		return () => clearInterval(id);
 	}, [hasMultiple, paused, slides.length]);
 
+	// Video slides loop silently while they're showing; the others are
+	// paused so off-screen videos don't burn battery. With reduced motion,
+	// videos stay on their poster frame.
+	const videoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
+	useEffect(() => {
+		const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+		slides.forEach((s, i) => {
+			const video = videoRefs.current.get(s.id);
+			if (!video) return;
+			if (i === index && !reduce) {
+				video.play()?.catch(() => {});
+			} else {
+				video.pause();
+			}
+		});
+	}, [index, slides]);
+
 	const slide = slides[index];
 
 	return (
@@ -48,17 +65,32 @@ export function HeroSlider({
 			onMouseEnter={() => setPaused(true)}
 			onMouseLeave={() => setPaused(false)}
 		>
-			{slides.map((s, i) => (
-				// eslint-disable-next-line @next/next/no-img-element
-				<img
-					key={s.id}
-					src={s.image_url}
-					alt=""
-					className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-in-out ${
-						i === index ? "opacity-100" : "opacity-0"
-					}`}
-				/>
-			))}
+			{slides.map((s, i) => {
+				const className = `absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-in-out ${
+					i === index ? "opacity-100" : "opacity-0"
+				}`;
+				return s.media_type === "video" ? (
+					<video
+						key={s.id}
+						ref={(el) => {
+							if (el) videoRefs.current.set(s.id, el);
+							else videoRefs.current.delete(s.id);
+						}}
+						src={s.image_url}
+						poster={s.poster_url ?? undefined}
+						muted
+						loop
+						playsInline
+						autoPlay={i === 0}
+						preload={i === 0 ? "auto" : "metadata"}
+						aria-hidden
+						className={className}
+					/>
+				) : (
+					// eslint-disable-next-line @next/next/no-img-element
+					<img key={s.id} src={s.image_url} alt="" className={className} />
+				);
+			})}
 			<HeroScrim />
 			<SiteHeader />
 			<HeroContent

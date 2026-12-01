@@ -14,14 +14,14 @@ import {
   AdminButton,
   AdminCard,
   AdminEmptyState,
-  AdminFileInput,
   AdminInput,
   AdminLabel,
   AdminPageHeader,
   AdminSectionLabel,
   AdminTextarea,
 } from "@/components/admin/ui";
-import { addHeroSlide, deleteHeroSlide, moveHeroSlide, saveHeroDefaults } from "./actions";
+import { deleteHeroSlide, moveHeroSlide, saveHeroDefaults } from "./actions";
+import { HeroSlideForm } from "./hero-slide-form";
 
 export default async function AdminHeroPage({
   searchParams,
@@ -84,24 +84,7 @@ export default async function AdminHeroPage({
 
       <AdminCard className="mb-10">
         <AdminSectionLabel>Add a slide</AdminSectionLabel>
-        <form action={addHeroSlide} className="grid gap-4 md:grid-cols-2">
-          <div className="md:col-span-2">
-            <AdminLabel htmlFor="image">Image</AdminLabel>
-            <AdminFileInput id="image" name="image" accept="image/jpeg,image/png,image/webp,image/gif" required />
-            <p className="mt-1.5 text-xs text-neutral-500">JPEG, PNG, WebP, or GIF. Large photos are resized automatically; GIFs must be under 5MB.</p>
-          </div>
-          <div>
-            <AdminLabel htmlFor="heading">Headline for this slide (optional)</AdminLabel>
-            <AdminInput id="heading" name="heading" placeholder="Uses the default headline" />
-          </div>
-          <div>
-            <AdminLabel htmlFor="subheading">Subtext for this slide (optional)</AdminLabel>
-            <AdminInput id="subheading" name="subheading" placeholder="Uses the default subtext" />
-          </div>
-          <div className="md:col-span-2">
-            <AdminButton type="submit">Add Slide</AdminButton>
-          </div>
-        </form>
+        <HeroSlideForm />
       </AdminCard>
 
       <AdminSectionLabel>
@@ -112,12 +95,19 @@ export default async function AdminHeroPage({
         <div className="space-y-3">
           {slides.map((slide, index) => (
             <AdminCard key={slide.id} className="flex items-center gap-4">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={slide.image_url}
-                alt=""
-                className="h-16 w-24 shrink-0 rounded-lg border border-white/10 object-cover"
-              />
+              <div className="relative shrink-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={slide.media_type === "video" ? slide.poster_url ?? "" : slide.image_url}
+                  alt=""
+                  className="h-16 w-24 rounded-lg border border-white/10 object-cover"
+                />
+                {slide.media_type === "video" && (
+                  <span className="absolute bottom-1 left-1 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-medium text-white">
+                    Video
+                  </span>
+                )}
+              </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-white">{slide.heading || defaults.heading}</p>
                 <p className="truncate text-sm text-neutral-500">
