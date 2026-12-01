@@ -38,7 +38,14 @@ export async function SiteFooter() {
 	const sunday = schedule?.filter((s) => s.day_type === "sunday") ?? [];
 
 	return (
-		<footer className="bg-brand-600 px-6 py-12 text-white md:px-25 md:py-16">
+		<footer className="relative isolate overflow-hidden bg-brand-600 px-6 py-12 text-white md:px-25 md:py-16">
+			{/* The brand-mark texture (public/brand/pattern-mark.svg), as on the
+			    parish office band: faint, gathered in the bottom-right corner,
+			    the footer's emptiest spot, and kept clear of the seal. */}
+			<div
+				aria-hidden
+				className="pointer-events-none absolute inset-0 -z-10 bg-[url('/brand/pattern-mark.svg')] bg-size-[112px_112px] bg-bottom-right opacity-[0.11] [mask-image:radial-gradient(70%_30%_at_100%_100%,#000_0%,rgb(0_0_0/0.45)_45%,transparent_80%)] md:[mask-image:radial-gradient(55%_75%_at_100%_100%,#000_0%,rgb(0_0_0/0.45)_40%,transparent_72%)]"
+			/>
 			<div className="flex flex-col gap-10 md:flex-row md:items-start md:divide-x md:divide-white/20">
 				<div className="flex justify-center md:block md:pr-10">
 					{/* Brand-kit stacked lockup (on-dark version), as the kit
@@ -122,7 +129,8 @@ export async function SiteFooter() {
 							href={siteConfig.facebookUrl}
 							target="_blank"
 							rel="noopener noreferrer"
-						> 
+							aria-label={`${siteConfig.parishName} on Facebook (opens in a new tab)`}
+						>
 							<FacebookIcon className="size-6 transition-transform duration-200 hover:scale-110 hover:text-white/80" />
 						</a>
 					</div>
