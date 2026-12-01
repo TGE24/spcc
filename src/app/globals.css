@@ -138,6 +138,17 @@ html {
   }
 }
 
+/* Inner-page heroes without a photo: the brand-mark texture drifts one
+   tile (112px) diagonally per cycle, so the loop is seamless. */
+@keyframes mark-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(112px, 112px, 0);
+  }
+}
+
 /* Scroll cue: a slow, small nod downward. */
 @keyframes scroll-cue {
   0%, 100% {

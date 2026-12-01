@@ -1,6 +1,7 @@
 // Hero for every inner public page, in the home page's language: the
 // page's photo settling slowly into place (or, with no photo yet, a St.
-// Patrick Green field lit from above with gold), a dark scrim, the title in
+// Patrick Green field lit from above with gold and woven with the brand
+// mark), a dark scrim, the title in
 // Cinzel, the gold rule-and-cross ornament, a line of subtext, and an
 // optional slot for page-specific extras (section links, founding year).
 import type { ReactNode } from "react";
@@ -46,10 +47,23 @@ export function PageHero({
 					className="absolute inset-0 h-full w-full animate-[about-settle_14s_cubic-bezier(0.16,1,0.3,1)_both] object-cover"
 				/>
 			) : (
-				<div
-					aria-hidden
-					className="absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_0%,rgb(215_186_120/0.16),transparent_70%),radial-gradient(60%_50%_at_100%_100%,rgb(47_90_52/0.6),transparent_70%)]"
-				/>
+				<>
+					<div
+						aria-hidden
+						className="absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_0%,rgb(215_186_120/0.16),transparent_70%),radial-gradient(60%_50%_at_100%_100%,rgb(47_90_52/0.6),transparent_70%)]"
+					/>
+					{/* The brand mark woven across the field (public/brand/
+					    pattern-mark.svg), gathered at the edges and cleared from
+					    the centre so it never sits behind the title, drifting
+					    very slowly. */}
+					<div
+						aria-hidden
+						className="absolute inset-0 overflow-hidden opacity-[0.13] [mask-image:radial-gradient(ellipse_120%_38%_at_50%_54%,transparent_55%,rgb(0_0_0/0.55)_80%,#000_100%)] md:[mask-image:radial-gradient(ellipse_55%_60%_at_50%_55%,transparent_25%,rgb(0_0_0/0.55)_60%,#000_100%)]"
+					>
+						{/* Only the pattern moves; the mask above stays put. */}
+						<div className="absolute -top-28 -left-28 h-[calc(100%+14rem)] w-[calc(100%+14rem)] animate-[mark-drift_90s_linear_infinite] bg-[url('/brand/pattern-mark.svg')] bg-size-[112px_112px]" />
+					</div>
+				</>
 			)}
 			{image && <div className="absolute inset-0 bg-black/55" />}
 			<div className="absolute inset-0 bg-linear-to-b from-black/40 via-transparent to-[#0b1f14]/80" />
