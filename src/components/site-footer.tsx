@@ -40,9 +40,10 @@ export async function SiteFooter() {
 	return (
 		<footer className="bg-brand-600 px-6 py-12 text-white md:px-25 md:py-16">
 			<div className="flex flex-col gap-10 md:flex-row md:items-start md:divide-x md:divide-white/20">
-				<div className="md:pr-10">
+				<div className="flex justify-center md:block md:pr-10">
 					{/* Brand-kit stacked lockup (on-dark version), as the kit
-					    recommends for footers. */}
+					    recommends for footers. Centred on phones, where it sits
+					    alone above the stacked columns. */}
 					<Image
 						src="/brand/lockup-stacked-on-dark.png"
 						alt={`${siteConfig.parishName}, Basorun, Ibadan`}
